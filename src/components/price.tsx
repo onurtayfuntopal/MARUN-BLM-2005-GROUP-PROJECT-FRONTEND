@@ -4,6 +4,13 @@ import { formatMoney, formatMultiplier, formatShortDate, RULE_LABELS } from "@/l
 type Night = Schemas["ReservationNight"];
 type Adjustment = Schemas["ReservationAdjustment"];
 
+function MultiplierBadge({ value }: { value: string }) {
+  const n = Number(value);
+  if (n === 1) return <span className="text-slate-400">—</span>;
+  const tone = n > 1 ? "badge-warning" : "badge-success";
+  return <span className={`badge ${tone}`}>{formatMultiplier(value)}</span>;
+}
+
 /** Gece gece taban fiyat ve çarpanlar, ara toplam, sırayla uygulanan indirimler ve toplam. */
 export function PriceBreakdown({
   nights,
@@ -17,45 +24,55 @@ export function PriceBreakdown({
   total: string;
 }) {
   return (
-    <div className="text-sm" data-testid="price-breakdown">
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Gece</th>
-            <th>Taban</th>
-            <th>Sezon</th>
-            <th>Doluluk</th>
-            <th className="text-right">Fiyat</th>
-          </tr>
-        </thead>
-        <tbody>
-          {nights.map((n) => (
-            <tr key={n.nightDate}>
-              <td>{formatShortDate(n.nightDate)}</td>
-              <td>{formatMoney(n.basePrice)}</td>
-              <td>{Number(n.seasonMultiplier) === 1 ? "—" : formatMultiplier(n.seasonMultiplier)}</td>
-              <td>{Number(n.occupancyMultiplier) === 1 ? "—" : formatMultiplier(n.occupancyMultiplier)}</td>
-              <td className="text-right">{formatMoney(n.price)}</td>
+    <div className="space-y-3 text-sm" data-testid="price-breakdown">
+      <div className="overflow-x-auto rounded-md border border-slate-100">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Gece</th>
+              <th>Taban</th>
+              <th>Sezon</th>
+              <th>Doluluk</th>
+              <th className="text-right">Fiyat</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <dl className="mt-3 space-y-1">
-        <div className="flex justify-between">
-          <dt>Ara toplam</dt>
-          <dd>{formatMoney(subtotal)}</dd>
+          </thead>
+          <tbody>
+            {nights.map((n) => (
+              <tr key={n.nightDate}>
+                <td className="whitespace-nowrap">{formatShortDate(n.nightDate)}</td>
+                <td className="whitespace-nowrap text-slate-600">{formatMoney(n.basePrice)}</td>
+                <td>
+                  <MultiplierBadge value={n.seasonMultiplier} />
+                </td>
+                <td>
+                  <MultiplierBadge value={n.occupancyMultiplier} />
+                </td>
+                <td className="text-right font-medium whitespace-nowrap">{formatMoney(n.price)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <dl className="space-y-1.5 rounded-md bg-slate-50 p-3">
+        <div className="flex justify-between text-slate-600">
+          <dt>Ara toplam ({nights.length} gece)</dt>
+          <dd className="font-medium text-slate-800">{formatMoney(subtotal)}</dd>
         </div>
         {adjustments.map((a) => (
           <div key={a.ruleType} className="flex justify-between text-emerald-800">
-            <dt>
-              {RULE_LABELS[a.ruleType] ?? a.ruleType} ({formatMultiplier(a.multiplier)})
+            <dt className="flex items-center gap-1.5">
+              <span>{RULE_LABELS[a.ruleType] ?? a.ruleType}</span>
+              <span className="badge badge-success">{formatMultiplier(a.multiplier)}</span>
             </dt>
-            <dd>{formatMoney(a.amount)}</dd>
+            <dd className="font-medium">{formatMoney(a.amount)}</dd>
           </div>
         ))}
-        <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-semibold">
+        <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
           <dt>Toplam</dt>
-          <dd data-testid="price-total">{formatMoney(total)}</dd>
+          <dd className="text-teal-800" data-testid="price-total">
+            {formatMoney(total)}
+          </dd>
         </div>
       </dl>
     </div>

@@ -2,19 +2,56 @@ import { addDays, todayInTurkey } from "@/lib/format";
 
 export type SearchValues = { city?: string; checkIn?: string; checkOut?: string; guests?: string };
 
+export const POPULAR_CITIES = [
+  { name: "İstanbul", subtitle: "Beyoğlu · Şehir & İş" },
+  { name: "Bursa", subtitle: "Nilüfer · Doğa & Termal" },
+  { name: "İzmir", subtitle: "Alsancak · Ege Kıyısı" },
+  { name: "Muğla", subtitle: "Bodrum · Tatil & Deniz" },
+] as const;
+
 /** Otel arama formu; sonuçlar adres çubuğunda kalır (paylaşılabilir). */
-export function SearchForm({ values, action = "/oteller", hideCity }: { values: SearchValues; action?: string; hideCity?: boolean }) {
+export function SearchForm({
+  values,
+  action = "/oteller",
+  hideCity,
+  className,
+}: {
+  values: SearchValues;
+  action?: string;
+  hideCity?: boolean;
+  className?: string;
+}) {
   const today = todayInTurkey();
   const checkIn = values.checkIn ?? addDays(today, 7);
   const checkOut = values.checkOut ?? addDays(checkIn, 2);
+
   return (
-    <form action={action} method="get" className="card grid gap-3 sm:grid-cols-[2fr_1fr_1fr_100px_auto] sm:items-end" data-testid="search-form">
+    <form
+      action={action}
+      method="get"
+      className={`card grid gap-3 sm:grid-cols-2 ${
+        hideCity ? "lg:grid-cols-[1fr_1fr_110px_auto]" : "lg:grid-cols-[2fr_1fr_1fr_110px_auto]"
+      } lg:items-end ${className ?? ""}`}
+      data-testid="search-form"
+    >
       {hideCity ? (
         <input type="hidden" name="sehir" value={values.city ?? ""} />
       ) : (
-        <label className="field">
+        <label className="field sm:col-span-2 lg:col-span-1">
           <span className="field-label">Şehir</span>
-          <input name="sehir" defaultValue={values.city} required placeholder="ör. İzmir" className="input" />
+          <input
+            name="sehir"
+            list="sehir-onerileri"
+            defaultValue={values.city}
+            required
+            placeholder="ör. İstanbul, İzmir, Muğla"
+            className="input"
+          />
+          <datalist id="sehir-onerileri">
+            {POPULAR_CITIES.map((c) => (
+              <option key={c.name} value={c.name} />
+            ))}
+          </datalist>
         </label>
       )}
       <label className="field">
@@ -29,7 +66,7 @@ export function SearchForm({ values, action = "/oteller", hideCity }: { values: 
         <span className="field-label">Kişi</span>
         <input name="kisi" type="number" min={1} max={20} defaultValue={values.guests ?? "2"} required className="input" />
       </label>
-      <button type="submit" className="btn btn-primary">
+      <button type="submit" className="btn btn-primary h-[38px] w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
         {hideCity ? "Fiyatları göster" : "Ara"}
       </button>
     </form>

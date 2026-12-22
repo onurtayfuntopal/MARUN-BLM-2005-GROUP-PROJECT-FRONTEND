@@ -83,39 +83,41 @@ export default async function HotelReservations({ searchParams }: PageProps<"/pa
         {result.content.length === 0 ? (
           <Empty>Bu aralıkta rezervasyon yok.</Empty>
         ) : (
-          <table className="table" data-testid="hotel-reservations">
-            <thead>
-              <tr>
-                <th>Kod</th>
-                <th>Misafir</th>
-                <th>Oda</th>
-                <th>Tarihler</th>
-                <th>Durum</th>
-                <th className="text-right">Toplam</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.content.map((r) => (
-                <tr key={r.id}>
-                  <td className="font-mono">
-                    <Link href={`/panel/rezervasyonlar/${r.id}`}>{r.code}</Link>
-                  </td>
-                  <td>{r.guestName}</td>
-                  <td>
-                    {r.roomNumber ?? "—"}
-                    <div className="text-xs text-slate-500">{r.roomTypeName}</div>
-                  </td>
-                  <td>
-                    {formatDate(r.checkIn)} – {formatDate(r.checkOut)}
-                  </td>
-                  <td>
-                    <StatusBadge status={r.status} />
-                  </td>
-                  <td className="text-right">{formatMoney(r.total)}</td>
+          <div className="overflow-x-auto">
+            <table className="table" data-testid="hotel-reservations">
+              <thead>
+                <tr>
+                  <th>Kod</th>
+                  <th>Misafir</th>
+                  <th>Oda</th>
+                  <th>Tarihler</th>
+                  <th>Durum</th>
+                  <th className="text-right">Toplam</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.content.map((r) => (
+                  <tr key={r.id}>
+                    <td className="font-mono whitespace-nowrap">
+                      <Link href={`/panel/rezervasyonlar/${r.id}`}>{r.code}</Link>
+                    </td>
+                    <td>{r.guestName}</td>
+                    <td>
+                      {r.roomNumber ?? "—"}
+                      <div className="text-xs text-slate-500">{r.roomTypeName}</div>
+                    </td>
+                    <td className="whitespace-nowrap">
+                      {formatDate(r.checkIn)} – {formatDate(r.checkOut)}
+                    </td>
+                    <td>
+                      <StatusBadge status={r.status} />
+                    </td>
+                    <td className="text-right whitespace-nowrap">{formatMoney(r.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
         <Pagination
           page={result.page}

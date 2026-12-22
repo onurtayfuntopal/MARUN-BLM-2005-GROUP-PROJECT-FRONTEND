@@ -28,19 +28,29 @@ export default async function ReservationPage({ params }: PageProps<"/rezervasyo
 
       {r.status === "PENDING" && (
         <Card title="Ödeme (simülasyon)">
-          <p className="mb-3 text-sm text-slate-600">
+          <p className="mb-4 text-sm text-slate-600">
             Bu bir ders projesidir: gerçek ödeme alınmaz ve kart bilgisi istenmez. Sonucu aşağıdan seçerek ödeme
             sağlayıcısının yanıtını taklit edebilirsiniz.
           </p>
           <ActionForm action={pay.bind(null, r.id, randomUUID())} submitLabel="Ödemeyi tamamla" testId="payment-form">
-            <fieldset className="flex flex-wrap gap-4 text-sm">
+            <fieldset className="space-y-2 text-sm">
               <legend className="field-label mb-1">Simülasyon sonucu</legend>
-              <label className="flex items-center gap-2">
-                <input type="radio" name="scenario" value="SUCCESS" defaultChecked /> Başarılı ödeme
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="radio" name="scenario" value="DECLINED" /> Reddedilen ödeme
-              </label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-teal-300 has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/50">
+                  <input type="radio" name="scenario" value="SUCCESS" defaultChecked className="mt-0.5 accent-teal-700" />
+                  <div>
+                    <div className="font-medium text-slate-900">Başarılı ödeme</div>
+                    <div className="text-xs text-slate-500">Ödeme onaylanır, rezervasyon kesinleşir.</div>
+                  </div>
+                </label>
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-rose-300 has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50/50">
+                  <input type="radio" name="scenario" value="DECLINED" className="mt-0.5 accent-rose-700" />
+                  <div>
+                    <div className="font-medium text-slate-900">Reddedilen ödeme</div>
+                    <div className="text-xs text-slate-500">Ödeme reddedilir, rezervasyon beklemede kalır.</div>
+                  </div>
+                </label>
+              </div>
             </fieldset>
           </ActionForm>
         </Card>
@@ -59,7 +69,7 @@ export default async function ReservationPage({ params }: PageProps<"/rezervasyo
               artarsa fark tahsil, azalırsa iade edilir.
             </p>
             <ActionForm action={changeStay.bind(null, r.id, randomUUID())} schema="change" submitLabel="Değiştir">
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid gap-2 sm:grid-cols-3">
                 <Field label="Giriş" name="checkIn" type="date" defaultValue={r.checkIn} min={todayInTurkey()} required />
                 <Field label="Çıkış" name="checkOut" type="date" defaultValue={r.checkOut} required />
                 <Field label="Kişi" name="guests" type="number" min={1} max={20} defaultValue={r.guestCount} required />
