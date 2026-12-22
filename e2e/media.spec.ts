@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ACCOUNTS, acceptDialogs, login } from "./helpers";
+import { ACCOUNTS, confirmDialog, login, toast } from "./helpers";
 
 /** 1x1 piksel PNG; Java türü dosya içeriğinden anlar. */
 const PNG = Buffer.from(
@@ -8,7 +8,6 @@ const PNG = Buffer.from(
 );
 
 test("otel müdürü görsel yükler ve siler; görsel olmayan dosya reddedilir", async ({ page }) => {
-  acceptDialogs(page);
   await login(page, ACCOUNTS.taksimManager);
   await page.getByRole("navigation", { name: "Panel menüsü" }).getByRole("link", { name: "Lale Taksim" }).click();
   await page.getByRole("link", { name: "Görseller" }).click();
@@ -19,15 +18,16 @@ test("otel müdürü görsel yükler ve siler; görsel olmayan dosya reddedilir"
   // Görsel olmayan dosya: 415, Türkçe mesaj
   await section.getByLabel("Otel görselleri için görsel").setInputFiles({ name: "not.png", mimeType: "image/png", buffer: Buffer.from("merhaba") });
   await section.getByRole("button", { name: "Yükle" }).click();
-  await expect(section.getByRole("alert")).toContainText("Yalnızca JPEG, PNG veya WebP");
+  await expect(toast(page, "Yalnızca JPEG, PNG veya WebP")).toBeVisible();
 
   await section.getByLabel("Otel görselleri için görsel").setInputFiles({ name: "kare.png", mimeType: "image/png", buffer: PNG });
   await section.getByRole("button", { name: "Yükle" }).click();
-  await expect(section.getByRole("status")).toContainText("Görsel yüklendi");
+  await expect(toast(page, "Görsel yüklendi")).toBeVisible();
   await expect(section.locator("li")).toHaveCount(before + 1);
 
   // Son yüklenen sonda; sil
   await section.locator("li").last().getByRole("button", { name: "Sil" }).click();
+  await confirmDialog(page, "Görsel silinsin mi?");
   await expect(section.locator("li")).toHaveCount(before);
 });
 

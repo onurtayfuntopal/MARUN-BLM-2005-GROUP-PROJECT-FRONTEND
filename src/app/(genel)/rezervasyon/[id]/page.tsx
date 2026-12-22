@@ -5,7 +5,7 @@ import { ReservationHistory, ReservationPrice, ReservationSummary } from "@/comp
 import { Card, Field } from "@/components/ui";
 import { cancelReservation, changeStay, pay } from "@/lib/actions/reservations";
 import { api, load } from "@/lib/api/client";
-import { todayInTurkey } from "@/lib/format";
+import { todayInTurkey, MAX_GUESTS } from "@/lib/format";
 
 export const metadata = { title: "Rezervasyon" };
 
@@ -68,11 +68,19 @@ export default async function ReservationPage({ params }: PageProps<"/rezervasyo
               Fiyat yeniden hesaplanır. Onaylı rezervasyonda girişe 48 saatten az kaldıysa değişiklik yapılamaz; fiyat
               artarsa fark tahsil, azalırsa iade edilir.
             </p>
-            <ActionForm action={changeStay.bind(null, r.id, randomUUID())} schema="change" submitLabel="Değiştir">
+            <ActionForm
+              action={changeStay.bind(null, r.id, randomUUID())}
+              schema="change"
+              submitLabel="Değiştir"
+              confirm={{
+                title: "Konaklama değiştirilsin mi?",
+                message: "Fiyat yeni tarih ve kişi sayısına göre yeniden hesaplanır; artarsa fark tahsil, azalırsa iade edilir.",
+              }}
+            >
               <div className="grid gap-2 sm:grid-cols-3">
                 <Field label="Giriş" name="checkIn" type="date" defaultValue={r.checkIn} min={todayInTurkey()} required />
                 <Field label="Çıkış" name="checkOut" type="date" defaultValue={r.checkOut} required />
-                <Field label="Kişi" name="guests" type="number" min={1} max={20} defaultValue={r.guestCount} required />
+                <Field label="Kişi" name="guests" type="number" min={1} max={MAX_GUESTS} defaultValue={r.guestCount} required />
               </div>
               <input type="hidden" name="scenario" value="SUCCESS" />
             </ActionForm>
@@ -86,7 +94,10 @@ export default async function ReservationPage({ params }: PageProps<"/rezervasyo
               action={cancelReservation.bind(null, r.id)}
               submitLabel="Rezervasyonu iptal et"
               variant="danger"
-              confirm="Rezervasyon iptal edilsin mi?"
+              confirm={{
+                title: "Rezervasyon iptal edilsin mi?",
+                message: "İptal kuralına göre kesinti uygulanabilir. Bu işlem geri alınamaz.",
+              }}
               testId="cancel-form"
             >
               <Field label="İptal nedeni" name="reason" maxLength={500} />

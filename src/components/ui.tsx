@@ -1,3 +1,4 @@
+import { matchCity } from "@/lib/format";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { STATUS_LABELS } from "@/lib/format";
@@ -172,5 +173,47 @@ export function Tabs({ items, active }: { items: { href: string; label: string; 
         </Link>
       ))}
     </nav>
+  );
+}
+
+/** Türkiye'nin 81 ilinden seçim. Kayıtlı değer listede yoksa (eski serbest metin) seçim boş gelir ve uyarı gösterilir. */
+export function CitySelect({
+  cities,
+  name = "city",
+  label = "Şehir",
+  defaultValue,
+  required = true,
+  className,
+}: {
+  cities: readonly string[];
+  name?: string;
+  label?: string;
+  defaultValue?: string | null;
+  required?: boolean;
+  className?: string;
+}) {
+  const selected = matchCity(cities, defaultValue);
+  return (
+    <div className={`field ${className ?? ""}`}>
+      <label className="flex flex-col gap-1">
+        <span className="field-label">
+          {label}
+          {required && <span aria-hidden="true"> *</span>}
+        </span>
+        <select name={name} defaultValue={selected ?? ""} required={required} className="input">
+          <option value="" disabled={required}>
+            İl seçin
+          </option>
+          {cities.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </label>
+      {defaultValue && !selected && (
+        <span className="field-hint text-amber-700">Kayıtlı şehir ({defaultValue}) 81 il arasında yok; bir il seçin.</span>
+      )}
+    </div>
   );
 }

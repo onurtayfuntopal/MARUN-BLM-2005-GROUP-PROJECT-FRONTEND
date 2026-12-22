@@ -89,4 +89,20 @@
   .table td {
     @apply border-b border-slate-100 px-3 py-2 align-top;
   }
+  .confirm-dialog {
+    @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-slate-200 bg-white p-0 shadow-2xl;
+  }
+  .confirm-dialog::backdrop {
+    @apply bg-slate-900/50 backdrop-blur-[2px];
+  }
+  .confirm-dialog[open] {
+    animation: confirm-in 120ms ease-out;
+  }
+}
+
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
 }

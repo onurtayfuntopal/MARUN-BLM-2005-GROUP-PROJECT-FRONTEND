@@ -118,3 +118,24 @@ export const PAYMENT_LABELS: Record<string, string> = {
   SUCCEEDED: "Başarılı",
   DECLINED: "Reddedildi",
 };
+
+/** Bir odada kalabilecek en fazla kişi (backend'deki RoomType.MAX_CAPACITY). */
+export const MAX_GUESTS = 7;
+
+const CITY_LETTERS: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" };
+
+/** Backend'deki CityKey ile aynı kural: "İzmir", "izmir" ve "IZMIR" aynı anahtarı verir. */
+export function cityKey(city: string): string {
+  return city
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("tr")
+    .replace(/[çğıöşüâîû]/g, (c) => CITY_LETTERS[c]);
+}
+
+/** Yazım farkı gözetmeden listedeki ili bulur; eski serbest metin şehirler için undefined. */
+export function matchCity(cities: readonly string[], value: string | null | undefined): string | undefined {
+  if (!value) return undefined;
+  const key = cityKey(value);
+  return cities.find((c) => cityKey(c) === key);
+}

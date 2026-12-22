@@ -1,25 +1,35 @@
 import { ActionForm } from "@/components/action-form";
 import { HotelHeader } from "@/components/admin/hotel-header";
-import { Card, Field } from "@/components/ui";
+import { Card, CitySelect, Field } from "@/components/ui";
 import { setHotelActive, updateHotel } from "@/lib/actions/admin";
 import { hasRole } from "@/lib/auth/session";
+import { cities } from "@/lib/cities";
 import { panelContext } from "@/lib/panel";
 
 export const metadata = { title: "Otel yönetimi" };
 
 export default async function HotelAdmin({ params }: PageProps<"/panel/oteller/[id]">) {
   const { id } = await params;
-  const [{ hotel, header }, context] = await Promise.all([HotelHeader({ hotelId: id, active: "genel" }), panelContext()]);
+  const [{ hotel, header }, context, cityList] = await Promise.all([
+    HotelHeader({ hotelId: id, active: "genel" }),
+    panelContext(),
+    cities(),
+  ]);
   const chainLevel = hasRole(context.user, "SUPER_ADMIN") || context.user.roles.some((g) => g.role === "CHAIN_ADMIN" && g.chainId === hotel.chainId);
   return (
     <div>
       {header}
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Card title="Otel bilgileri">
-          <ActionForm action={updateHotel.bind(null, hotel.id)} schema="hotel" submitLabel="Kaydet">
+          <ActionForm
+            action={updateHotel.bind(null, hotel.id)}
+            schema="hotel"
+            submitLabel="Kaydet"
+            confirm={{ title: "Otel bilgileri güncellensin mi?" }}
+          >
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Otel adı" name="name" defaultValue={hotel.name} required />
-              <Field label="Şehir" name="city" defaultValue={hotel.city} required />
+              <CitySelect cities={cityList} defaultValue={hotel.city} />
               <Field label="Adres" name="address" defaultValue={hotel.address} required className="sm:col-span-2" />
               <Field label="Telefon" name="phone" type="tel" defaultValue={hotel.phone} />
               <Field label="E-posta" name="email" type="email" defaultValue={hotel.email} />
@@ -42,7 +52,14 @@ export default async function HotelAdmin({ params }: PageProps<"/panel/oteller/[
               action={setHotelActive.bind(null, hotel.id, !hotel.active)}
               submitLabel={hotel.active ? "Pasifleştir" : "Satışa aç"}
               variant={hotel.active ? "danger" : "primary"}
-              confirm={hotel.active ? "Otel pasifleştirilsin mi?" : undefined}
+              confirm={
+                hotel.active
+                  ? {
+                      title: `${hotel.name} pasifleştirilsin mi?`,
+                      message: "Otel aramalarda görünmez ve yeni rezervasyon alınmaz; mevcut rezervasyonlar sürer.",
+                    }
+                  : { title: `${hotel.name} satışa açılsın mı?` }
+              }
             />
           </Card>
         )}

@@ -53,13 +53,28 @@ export default async function GuestsPage({ searchParams }: PageProps<"/panel/mis
             <Link href={`/panel/rezervasyonlar/yeni?otel=${hotel.id}&misafir=${g.id}`}>Rezervasyon yap</Link>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
-            <ActionForm action={updateGuest.bind(null, g.id)} schema="guest" submitLabel="Bilgileri kaydet" variant="secondary">
+            <ActionForm
+              action={updateGuest.bind(null, g.id)}
+              schema="guest"
+              submitLabel="Bilgileri kaydet"
+              variant="secondary"
+              confirm={{ title: `${g.fullName} bilgileri güncellensin mi?` }}
+            >
               <Field label="Ad soyad" name="fullName" defaultValue={g.fullName} required />
               <Field label="E-posta" name="email" type="email" defaultValue={g.email} required />
               <Field label="Telefon" name="phone" type="tel" defaultValue={g.phone} required />
             </ActionForm>
             {!g.userId && (
-              <ActionForm action={linkGuestAccount.bind(null, g.id)} schema="linkAccount" submitLabel="Hesaba bağla" variant="secondary">
+              <ActionForm
+                action={linkGuestAccount.bind(null, g.id)}
+                schema="linkAccount"
+                submitLabel="Hesaba bağla"
+                variant="secondary"
+                confirm={{
+                  title: "Misafir müşteri hesabına bağlansın mı?",
+                  message: "Misafirin rezervasyonları bu hesapta görünür. Kimliği kontrol ettiğinizden emin olun.",
+                }}
+              >
                 <p className="text-sm text-slate-600">Kimliği kontrol ettikten sonra misafiri müşteri hesabına bağlayın.</p>
                 <Field label="Müşteri hesabının e-postası" name="email" type="email" required />
               </ActionForm>

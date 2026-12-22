@@ -29,7 +29,12 @@ export default async function AccountPage({ searchParams }: PageProps<"/hesabim"
             ))}
           </div>
           {!user.mustChangePassword && (
-            <ActionForm action={updateProfile} schema="profile" submitLabel="Kaydet">
+            <ActionForm
+              action={updateProfile}
+              schema="profile"
+              submitLabel="Kaydet"
+              confirm={{ title: "Profil bilgileri güncellensin mi?" }}
+            >
               <Field label="Ad soyad" name="fullName" defaultValue={user.fullName} required />
               <Field label="Telefon" name="phone" type="tel" defaultValue={user.phone} />
             </ActionForm>
@@ -37,7 +42,16 @@ export default async function AccountPage({ searchParams }: PageProps<"/hesabim"
         </Card>
         <Card title="Şifre değiştir">
           <p className="mb-3 text-sm text-slate-600">Şifre değişince açık oturumlarınız kapanır; yeniden giriş yaparsınız.</p>
-          <ActionForm action={changePassword} schema="password" submitLabel="Şifreyi değiştir" testId="password-form">
+          <ActionForm
+            action={changePassword}
+            schema="password"
+            submitLabel="Şifreyi değiştir"
+            confirm={{
+              title: "Şifre değiştirilsin mi?",
+              message: "Açık oturumlarınız kapanır; yeni şifrenizle yeniden giriş yaparsınız.",
+            }}
+            testId="password-form"
+          >
             <Field label="Mevcut şifre" name="currentPassword" type="password" autoComplete="current-password" required />
             <Field label="Yeni şifre" name="newPassword" type="password" autoComplete="new-password" required hint="En az 8 karakter." />
             <Field label="Yeni şifre (tekrar)" name="newPasswordRepeat" type="password" autoComplete="new-password" required />

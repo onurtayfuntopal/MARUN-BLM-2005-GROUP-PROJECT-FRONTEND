@@ -72,7 +72,11 @@ export function StaffSection({
                               action={revokeRole.bind(null, user.id, g.id)}
                               submitLabel="Geri al"
                               variant="secondary"
-                              confirm={`${user.fullName} kullanıcısının ${ROLE_LABELS[g.role]} rolü geri alınsın mı?`}
+                              confirm={{
+                                title: `${ROLE_LABELS[g.role]} rolü geri alınsın mı?`,
+                                message: `${user.fullName} bu rolün yetkilerini hemen kaybeder.`,
+                                tone: "danger",
+                              }}
                             />
                           )}
                         </li>
@@ -94,7 +98,11 @@ export function StaffSection({
                           action={setUserActive.bind(null, user.id, !user.active)}
                           submitLabel={user.active ? "Devre dışı bırak" : "Etkinleştir"}
                           variant={user.active ? "danger" : "secondary"}
-                          confirm={user.active ? "Hesap devre dışı bırakılsın mı? Açık oturumları hemen kapanır." : undefined}
+                          confirm={
+                            user.active
+                              ? { title: `${user.fullName} devre dışı bırakılsın mı?`, message: "Açık oturumları hemen kapanır." }
+                              : { title: `${user.fullName} etkinleştirilsin mi?` }
+                          }
                         />
                       )}
                     </td>

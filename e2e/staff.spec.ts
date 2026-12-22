@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { ACCOUNTS, acceptDialogs, dayFromToday, login, logout, unique } from "./helpers";
+import { ACCOUNTS, cancelDialog, confirmDialog, dayFromToday, login, logout, toast, unique } from "./helpers";
 
 test("resepsiyon kapıdan gelen misafire rezervasyon yapar, ödeme alır, giriş ve çıkış yapar", async ({ page }) => {
-  acceptDialogs(page);
   await login(page, ACCOUNTS.taksimReception);
   await expect(page).toHaveURL(/\/panel$/);
 
@@ -33,11 +32,13 @@ test("resepsiyon kapıdan gelen misafire rezervasyon yapar, ödeme alır, giriş
   await page.getByRole("link", { name: "Bugün" }).click();
   await expect(page.getByTestId("arrivals")).toContainText(code);
   await page.getByTestId(`check-in-${code}`).getByRole("button", { name: "Check-in" }).click();
+  await confirmDialog(page, `${code} için check-in yapılsın mı?`);
   await expect(page.getByTestId("in-house")).toContainText(code);
 
   // Check-out
   await page.getByTestId("in-house").getByRole("link", { name: code }).click();
   await page.getByTestId(`check-out-${code}`).getByRole("button", { name: "Check-out" }).click();
+  await confirmDialog(page, `${code} için check-out yapılsın mı?`);
   await expect(page.getByTestId("reservation-status")).toHaveText("Ayrıldı");
 
   // Misafir arama ve geçmiş
@@ -49,7 +50,6 @@ test("resepsiyon kapıdan gelen misafire rezervasyon yapar, ödeme alır, giriş
 });
 
 test("otel müdürü oda ekler, bakıma alır ve resepsiyon hesabı açar; yeni hesap şifresini değiştirir", async ({ page }) => {
-  acceptDialogs(page);
   await login(page, ACCOUNTS.taksimManager);
   await page.getByRole("link", { name: "Lale Taksim" }).click();
 
@@ -62,9 +62,15 @@ test("otel müdürü oda ekler, bakıma alır ve resepsiyon hesabı açar; yeni 
   await add.getByRole("button", { name: "Ekle" }).click();
   const row = page.getByTestId("rooms").getByRole("row").filter({ hasText: number });
   await expect(row).toContainText("Kullanımda");
+  // Vazgeçilirse hiçbir şey değişmez.
   await row.getByRole("button", { name: "Bakıma al" }).click();
+  await cancelDialog(page);
+  await expect(row).toContainText("Kullanımda");
+  await row.getByRole("button", { name: "Bakıma al" }).click();
+  await confirmDialog(page, `Oda ${number} bakıma alınsın mı?`);
   await expect(row).toContainText("Bakımda");
   await row.getByRole("button", { name: "Kullanıma aç" }).click();
+  await confirmDialog(page, `Oda ${number} kullanıma açılsın mı?`);
   await expect(row).toContainText("Kullanımda");
 
   // Resepsiyon hesabı: geçici şifre bir kez gösterilir
@@ -89,6 +95,7 @@ test("otel müdürü oda ekler, bakıma alır ve resepsiyon hesabı açar; yeni 
   await password.getByLabel(/^Yeni şifre \*?$/).fill("Yeni.Sifre.2026");
   await password.getByLabel("Yeni şifre (tekrar)").fill("Yeni.Sifre.2026");
   await password.getByRole("button", { name: "Şifreyi değiştir" }).click();
+  await confirmDialog(page, "Şifre değiştirilsin mi?");
   await expect(page).toHaveURL(/\/giris\?sifre=degisti/);
   await login(page, email, "Yeni.Sifre.2026");
   await expect(page).toHaveURL(/\/panel$/);
@@ -96,7 +103,6 @@ test("otel müdürü oda ekler, bakıma alır ve resepsiyon hesabı açar; yeni 
 });
 
 test("zincir admini fiyat kuralı ekler ve raporları görür", async ({ page }) => {
-  acceptDialogs(page);
   await login(page, ACCOUNTS.laleAdmin);
   await page.getByRole("link", { name: "Lale Otelleri" }).click();
   await expect(page.getByTestId("chain-hotels")).toContainText("Lale Taksim");
@@ -108,10 +114,11 @@ test("zincir admini fiyat kuralı ekler ve raporları görür", async ({ page })
   await form.getByLabel("Çarpan").fill("0.97");
   await form.getByLabel("Eşik").fill(threshold);
   await form.getByRole("button", { name: "Kural ekle" }).click();
-  await expect(form.getByRole("status")).toContainText("Fiyat kuralı eklendi");
+  await expect(toast(page, "Fiyat kuralı eklendi")).toBeVisible();
   const rule = page.getByRole("row").filter({ hasText: `${threshold} gün önceden` });
   await expect(rule).toContainText("%3 indirim");
   await rule.getByRole("button", { name: "Pasifleştir" }).click();
+  await confirmDialog(page, "Fiyat kuralı pasifleştirilsin mi?");
   await expect(rule).toContainText("Pasif");
 
   await page.getByRole("link", { name: "Raporlar" }).click();
@@ -119,7 +126,6 @@ test("zincir admini fiyat kuralı ekler ve raporları görür", async ({ page })
 });
 
 test("süper admin zincir ve zincir admini oluşturur", async ({ page }) => {
-  acceptDialogs(page);
   await login(page, ACCOUNTS.superAdmin);
   await page.getByRole("link", { name: "Yönetim" }).click();
 
@@ -139,7 +145,34 @@ test("süper admin zincir ve zincir admini oluşturur", async ({ page }) => {
   await expect(staff.getByText(/Geçici şifre:/)).toBeVisible();
   await expect(page.getByTestId("staff-list")).toContainText(email);
 
-  // Zincirin sayfası ve fiyat kuralları (varsayılanlar kopyalandı)
+  // Zincirin sayfası: otelin şehri yalnızca 81 ilden seçilir
+  await page.getByTestId("chains").getByRole("link", { name }).click();
+  const hotelForm = page.locator("form").filter({ hasText: "Otel oluştur" });
+  const city = hotelForm.getByLabel("Şehir");
+  await expect(city.locator("option:not([disabled])")).toHaveCount(81);
+  await expect(city.locator("option").nth(1)).toHaveText("Adana");
+  await hotelForm.getByLabel("Otel adı").fill(`${name} Otel`);
+  await hotelForm.getByLabel("Adres").fill("Merkez");
+  await hotelForm.getByRole("button", { name: "Otel oluştur" }).click();
+  await expect(toast(page, "Girilen bilgileri kontrol edin")).toBeVisible();
+  await expect(hotelForm.getByRole("alert")).toContainText("Şehir seçin");
+  await city.selectOption("Ardahan");
+  await hotelForm.getByRole("button", { name: "Otel oluştur" }).click();
+  await expect(page).toHaveURL(/\/panel\/oteller\/[0-9a-f-]{36}$/);
+  await expect(page.getByLabel("Şehir")).toHaveValue("Ardahan");
+
+  // Oda kapasitesi en fazla 7
+  await page.getByRole("link", { name: "Oda tipleri" }).click();
+  const typeForm = page.getByTestId("room-type-form");
+  await typeForm.getByLabel("Ad").fill("Aile");
+  await typeForm.getByLabel("Taban fiyat").fill("3000");
+  await typeForm.getByLabel("Kapasite").fill("8");
+  await typeForm.getByRole("button", { name: "Ekle" }).click();
+  await expect(typeForm.getByRole("alert")).toContainText("Kapasite en fazla 7 olabilir");
+
+  // Zincirin fiyat kuralları (varsayılanlar kopyalandı)
+  await page.goto("/panel");
+  await page.getByRole("link", { name: "Yönetim" }).click();
   await page.getByTestId("chains").getByRole("link", { name }).click();
   await page.getByRole("link", { name: "Fiyat kuralları" }).click();
   await expect(page.getByText("Sezon").first()).toBeVisible();

@@ -7,7 +7,7 @@ import { createReservation } from "@/lib/actions/reservations";
 import { createGuest } from "@/lib/actions/staff";
 import { ApiError, api, call, load } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
-import { addDays, formatMoney, todayInTurkey } from "@/lib/format";
+import { addDays, formatMoney, todayInTurkey, MAX_GUESTS } from "@/lib/format";
 import { panelContext, selectHotel } from "@/lib/panel";
 import { schemas } from "@/lib/schemas";
 
@@ -107,7 +107,7 @@ export default async function NewStaffReservation({ searchParams }: PageProps<"/
             <input type="hidden" name="misafir" value={guestId} />
             <Field label="Giriş" name="giris" type="date" defaultValue={stay.checkIn} min={today} required />
             <Field label="Çıkış" name="cikis" type="date" defaultValue={stay.checkOut} required />
-            <Field label="Kişi" name="kisi" type="number" min={1} max={20} defaultValue={stay.guests} required />
+            <Field label="Kişi" name="kisi" type="number" min={1} max={MAX_GUESTS} defaultValue={stay.guests} required />
             <button type="submit" className="btn btn-secondary">
               Müsaitliği göster
             </button>

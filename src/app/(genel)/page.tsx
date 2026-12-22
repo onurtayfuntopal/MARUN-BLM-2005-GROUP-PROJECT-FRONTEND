@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { POPULAR_CITIES, SearchForm, searchQuery } from "@/components/search-form";
 import { api, call, type Schemas } from "@/lib/api/client";
+import { cities } from "@/lib/cities";
 import { addDays, todayInTurkey } from "@/lib/format";
 
 async function loadFeaturedHotels(): Promise<Schemas["HotelView"][]> {
@@ -30,7 +31,7 @@ export default async function Home() {
   const today = todayInTurkey();
   const defaultCheckIn = addDays(today, 7);
   const defaultCheckOut = addDays(defaultCheckIn, 2);
-  const hotels = await loadFeaturedHotels();
+  const [hotels, cityList] = await Promise.all([loadFeaturedHotels(), cities()]);
 
   const cityHotelCount = new Map<string, number>();
   for (const h of hotels) {
@@ -55,7 +56,7 @@ export default async function Home() {
         </div>
 
         <div className="relative z-10 mt-8">
-          <SearchForm values={{}} className="border-white/20 shadow-lg" />
+          <SearchForm values={{}} cities={cityList} className="border-white/20 shadow-lg" />
         </div>
       </section>
 

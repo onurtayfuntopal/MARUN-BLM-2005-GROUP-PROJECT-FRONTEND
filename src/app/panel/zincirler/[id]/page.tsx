@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { ChainHeader } from "@/components/admin/chain-header";
-import { Badge, Card, Empty, Field } from "@/components/ui";
+import { Badge, Card, CitySelect, Empty, Field } from "@/components/ui";
 import { createHotel, renameChain } from "@/lib/actions/admin";
+import { cities } from "@/lib/cities";
 
 export const metadata = { title: "Zincir yönetimi" };
 
 export default async function ChainAdmin({ params }: PageProps<"/panel/zincirler/[id]">) {
   const { id } = await params;
-  const { chain, context, header } = await ChainHeader({ chainId: id, active: "genel" });
+  const [{ chain, context, header }, cityList] = await Promise.all([ChainHeader({ chainId: id, active: "genel" }), cities()]);
   const hotels = context.hotels.filter((h) => h.chainId === id && context.managedHotelIds.has(h.id));
   return (
     <div className="space-y-6">
@@ -32,7 +33,7 @@ export default async function ChainAdmin({ params }: PageProps<"/panel/zincirler
           <ActionForm action={createHotel.bind(null, id)} schema="hotel" submitLabel="Otel oluştur">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Otel adı" name="name" required />
-              <Field label="Şehir" name="city" required />
+              <CitySelect cities={cityList} />
               <Field label="Adres" name="address" required className="sm:col-span-2" />
               <Field label="Telefon" name="phone" type="tel" />
               <Field label="E-posta" name="email" type="email" />
@@ -45,7 +46,13 @@ export default async function ChainAdmin({ params }: PageProps<"/panel/zincirler
           </ActionForm>
         </Card>
         <Card title="Zincir adı">
-          <ActionForm action={renameChain.bind(null, id)} schema="chain" submitLabel="Kaydet" variant="secondary">
+          <ActionForm
+            action={renameChain.bind(null, id)}
+            schema="chain"
+            submitLabel="Kaydet"
+            variant="secondary"
+            confirm={{ title: "Zincir adı değiştirilsin mi?" }}
+          >
             <Field label="Ad" name="name" defaultValue={chain.name} required />
           </ActionForm>
         </Card>
