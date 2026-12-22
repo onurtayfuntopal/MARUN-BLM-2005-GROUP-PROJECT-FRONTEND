@@ -25,8 +25,9 @@ export async function login(page: Page, email: string, password = SEED_PASSWORD)
 }
 
 export async function logout(page: Page) {
-  await page.getByRole("button", { name: "Çıkış" }).click();
-  await expect(page.getByRole("link", { name: "Giriş" })).toBeVisible();
+  await page.getByRole("button", { name: "Kullanıcı menüsü" }).click();
+  await page.getByRole("menuitem", { name: "Çıkış yap" }).click();
+  await expect(page.getByRole("link", { name: "Giriş", exact: true })).toBeVisible();
 }
 
 /** YYYY-MM-DD, Türkiye saatine göre bugünden itibaren gün sayısı kadar sonra. */
