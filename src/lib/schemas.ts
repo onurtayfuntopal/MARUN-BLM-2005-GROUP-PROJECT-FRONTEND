@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_GUESTS } from "@/lib/format";
+import { addDays, MAX_GUESTS, nightsBetween, todayInTurkey } from "@/lib/format";
 
 /**
  * Form şemaları. Aynı şema tarayıcıda (gönderimden önce) ve Next.js sunucusunda (Server Action'da) kullanılır.
@@ -20,6 +20,66 @@ const optionalText = (label: string, max: number) =>
     .max(max, { error: `${label} en fazla ${max} karakter olabilir` })
     .optional()
     .transform((v) => (v ? v : undefined));
+
+const PHONE_ERROR = "Geçerli bir 10 haneli telefon numarası girin (ör. 0555 555 55 55)";
+
+/** 10 haneli Türkiye telefon numarasını doğrular (baştaki 0 veya +90 isteğe bağlı) ve 0XXX XXX XX XX biçimine çevirir. */
+function normalizePhone(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!/^[+\d\s()-]+$/.test(trimmed)) return null;
+  let digits = trimmed.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("90")) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+  if (digits.length !== 10 || digits.startsWith("0")) return null;
+  return `0${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 8)} ${digits.slice(8, 10)}`;
+}
+
+const phoneRequired = z
+  .string({ error: "Telefon gerekli" })
+  .trim()
+  .min(1, { error: "Telefon gerekli" })
+  .transform((v, ctx) => {
+    const normalized = normalizePhone(v);
+    if (!normalized) {
+      ctx.addIssue({ code: "custom", message: PHONE_ERROR });
+      return z.NEVER;
+    }
+    return normalized;
+  });
+
+const phoneOptional = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v, ctx) => {
+    if (!v) return undefined;
+    const normalized = normalizePhone(v);
+    if (!normalized) {
+      ctx.addIssue({ code: "custom", message: PHONE_ERROR });
+      return z.NEVER;
+    }
+    return normalized;
+  });
+
+const fullName = z
+  .string({ error: "Ad soyad gerekli" })
+  .trim()
+  .min(2, { error: "Ad soyad en az 2 karakter olmalı" })
+  .max(150, { error: "Ad soyad en fazla 150 karakter olabilir" })
+  .regex(/^\p{L}[\p{L}\s.'-]*$/u, { error: "Ad soyad yalnızca harflerden oluşmalı" });
+
+const optionalTime = (label: string) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v : undefined))
+    .refine((v) => !v || /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(v), {
+      error: `${label} geçerli bir saat olmalı (ör. 14:00)`,
+    });
 
 const email = z
   .string({ error: "E-posta gerekli" })
@@ -62,10 +122,29 @@ const multiplier = z
 const stayDates = z.object({ checkIn: isoDate("Giriş tarihi"), checkOut: isoDate("Çıkış tarihi") });
 
 const stay = <T extends z.ZodRawShape>(shape: T) =>
-  stayDates.extend(shape).refine((v) => (v as { checkOut: string; checkIn: string }).checkOut > (v as { checkIn: string }).checkIn, {
-    error: "Çıkış tarihi girişten sonra olmalı",
-    path: ["checkOut"],
-  });
+  stayDates
+    .extend(shape)
+    .superRefine((v, ctx) => {
+      const { checkIn, checkOut } = v as { checkIn: string; checkOut: string };
+      const today = todayInTurkey();
+      if (checkIn < today) {
+        ctx.addIssue({ code: "custom", message: "Giriş tarihi geçmişte olamaz", path: ["checkIn"] });
+      }
+      if (checkOut <= checkIn) {
+        ctx.addIssue({ code: "custom", message: "Çıkış tarihi girişten sonra olmalı", path: ["checkOut"] });
+        return;
+      }
+      if (nightsBetween(checkIn, checkOut) > 30) {
+        ctx.addIssue({ code: "custom", message: "Konaklama en fazla 30 gece olabilir", path: ["checkOut"] });
+      }
+      if (checkOut > addDays(today, 365)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "En fazla 365 gün sonrası için işlem yapılabilir",
+          path: ["checkOut"],
+        });
+      }
+    });
 
 export const schemas = {
   login: z.object({ email, password: z.string().min(1, { error: "Şifre gerekli" }) }),
@@ -74,16 +153,20 @@ export const schemas = {
       email,
       password: newPassword,
       passwordRepeat: z.string(),
-      fullName: text("Ad soyad", 150),
-      phone: optionalText("Telefon", 30),
+      fullName,
+      phone: phoneOptional,
     })
     .refine((v) => v.password === v.passwordRepeat, { error: "Şifreler aynı değil", path: ["passwordRepeat"] }),
-  profile: z.object({ fullName: text("Ad soyad", 150), phone: optionalText("Telefon", 30) }),
+  profile: z.object({ fullName, phone: phoneOptional }),
   password: z
     .object({
       currentPassword: z.string().min(1, { error: "Mevcut şifre gerekli" }),
       newPassword,
       newPasswordRepeat: z.string(),
+    })
+    .refine((v) => v.newPassword !== v.currentPassword, {
+      error: "Yeni şifre mevcut şifreyle aynı olamaz",
+      path: ["newPassword"],
     })
     .refine((v) => v.newPassword === v.newPasswordRepeat, {
       error: "Yeni şifreler aynı değil",
@@ -94,15 +177,15 @@ export const schemas = {
     roomTypeId: z.uuid(),
     guests: count("Kişi sayısı", 1, MAX_GUESTS),
     expectedTotal: z.string().optional(),
-    phone: optionalText("Telefon", 30),
+    phone: phoneOptional,
     guestId: z.uuid().optional().or(z.literal("").transform(() => undefined)),
   }),
   change: stay({ guests: count("Kişi sayısı", 1, MAX_GUESTS) }),
-  guest: z.object({ fullName: text("Ad soyad", 150), email, phone: text("Telefon", 30) }),
+  guest: z.object({ fullName, email, phone: phoneRequired }),
   staff: z.object({
     email,
-    fullName: text("Ad soyad", 150),
-    phone: optionalText("Telefon", 30),
+    fullName,
+    phone: phoneOptional,
     role: z.enum(["SUPER_ADMIN", "CHAIN_ADMIN", "HOTEL_MANAGER", "RECEPTIONIST"], { error: "Rol seçin" }),
     scopeId: z.string().optional(),
   }),
@@ -111,7 +194,7 @@ export const schemas = {
     name: text("Otel adı", 150),
     city: city,
     address: text("Adres", 300),
-    phone: optionalText("Telefon", 30),
+    phone: phoneOptional,
     email: z
       .string()
       .trim()
@@ -119,8 +202,8 @@ export const schemas = {
       .transform((v) => (v ? v : undefined))
       .pipe(z.email({ error: "Geçerli bir e-posta adresi girin" }).optional()),
     starRating: count("Yıldız", 1, 5),
-    checkInTime: z.string().optional().transform((v) => (v ? v : undefined)),
-    checkOutTime: z.string().optional().transform((v) => (v ? v : undefined)),
+    checkInTime: optionalTime("Giriş saati"),
+    checkOutTime: optionalTime("Çıkış saati"),
   }),
   roomType: z.object({
     name: text("Oda tipi adı", 100),
@@ -141,13 +224,41 @@ export const schemas = {
       endMonth: z.string().optional(),
       multiplier,
     })
-    .refine((v) => v.type !== "SEASON" || (v.startMonth && v.endMonth), {
-      error: "Sezon kuralı için başlangıç ve bitiş ayı seçin",
-      path: ["startMonth"],
-    })
-    .refine((v) => v.type === "SEASON" || (v.threshold && /^\d+$/.test(v.threshold)), {
-      error: "Bu kural türü için eşik (tam sayı) girin",
-      path: ["threshold"],
+    .superRefine((v, ctx) => {
+      if (v.type === "SEASON") {
+        const s = Number(v.startMonth);
+        const e = Number(v.endMonth);
+        if (!v.startMonth || !v.endMonth || !Number.isInteger(s) || !Number.isInteger(e) || s < 1 || s > 12 || e < 1 || e > 12) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Sezon kuralı için başlangıç ve bitiş ayı 1 ile 12 arasında olmalı",
+            path: ["startMonth"],
+          });
+        }
+        return;
+      }
+      if (!v.threshold || !/^\d+$/.test(v.threshold)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Bu kural türü için eşik (tam sayı) girin",
+          path: ["threshold"],
+        });
+        return;
+      }
+      const n = Number(v.threshold);
+      if (v.type === "OCCUPANCY" && (n < 1 || n > 100)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Doluluk eşiği 1 ile 100 arasında olmalı",
+          path: ["threshold"],
+        });
+      } else if (n < 1) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Eşik en az 1 olmalı",
+          path: ["threshold"],
+        });
+      }
     }),
   multiplier: z.object({ multiplier }),
   linkAccount: z.object({ email }),

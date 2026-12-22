@@ -35,6 +35,8 @@ export function Field({
           type={type}
           defaultValue={defaultValue ?? undefined}
           required={required}
+          placeholder={rest.placeholder ?? (type === "tel" ? "0555 555 55 55" : undefined)}
+          inputMode={rest.inputMode ?? (type === "tel" ? "tel" : undefined)}
           className="input"
           {...rest}
         />
