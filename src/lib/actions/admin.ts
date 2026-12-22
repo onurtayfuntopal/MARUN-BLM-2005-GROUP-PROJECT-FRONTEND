@@ -1,8 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, call } from "@/lib/api/client";
+import { ACCESS_COOKIE } from "@/lib/auth/tokens";
+import { config } from "@/lib/config";
 import { ROLE_LABELS } from "@/lib/format";
 import type { ActionState } from "@/lib/form";
 import { parse, run } from "./run";
@@ -48,9 +51,28 @@ export async function setChainActive(chainId: string, active: boolean): Promise<
 export async function createHotel(chainId: string, _: ActionState, data: FormData): Promise<ActionState> {
   const input = parse("hotel", data);
   if (!input.ok) return input.state;
+  const coverEntry = data.get("coverImage");
+  const coverFile = coverEntry instanceof File && coverEntry.size > 0 ? coverEntry : null;
+  if (coverFile && coverFile.size > 5 * 1024 * 1024) {
+    return { ok: false, error: "Kapak fotoğrafı en fazla 5 MB olabilir." };
+  }
+
   let id = "";
   const result = await run(async () => {
     id = (await call((await api()).POST("/api/v1/admin/hotels", { body: { chainId, ...input.value } }))).id;
+    if (coverFile) {
+      const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+      if (token) {
+        const body = new FormData();
+        body.set("file", coverFile, coverFile.name);
+        await fetch(`${config.apiBaseUrl}/admin/hotels/${id}/media`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}` },
+          body,
+          cache: "no-store",
+        });
+      }
+    }
   });
   if (!result.ok) return result;
   redirect(`/panel/oteller/${id}`);

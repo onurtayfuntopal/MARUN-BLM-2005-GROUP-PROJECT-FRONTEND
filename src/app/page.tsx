@@ -14,7 +14,9 @@ const FEATURED_CITIES = [
   { name: "Muğla", subtitle: "Bodrum · Turkuaz Koylar & Tatil", image: muglaImg.src },
 ] as const;
 
-async function loadFeaturedHotels(): Promise<Schemas["HotelView"][]> {
+type FeaturedHotel = { hotel: Schemas["HotelView"]; coverUrl: string | null };
+
+async function loadFeaturedHotels(): Promise<FeaturedHotel[]> {
   try {
     const client = await api();
     const results = await Promise.allSettled(
@@ -31,7 +33,20 @@ async function loadFeaturedHotels(): Promise<Schemas["HotelView"][]> {
         }
       }
     }
-    return hotels;
+    const details = await Promise.allSettled(
+      hotels.map((h) => call(client.GET("/api/v1/hotels/{id}", { params: { path: { id: h.id } } }))),
+    );
+    return hotels.map((hotel, i) => {
+      const detail = details[i];
+      let coverUrl: string | null = null;
+      if (detail.status === "fulfilled" && detail.value.images.length > 0) {
+        const sorted = [...detail.value.images].sort(
+          (a, b) => Number(b.cover) - Number(a.cover) || a.sortOrder - b.sortOrder,
+        );
+        coverUrl = sorted[0].url;
+      }
+      return { hotel, coverUrl };
+    });
   } catch {
     return [];
   }
@@ -44,7 +59,7 @@ export default async function Home() {
   const [hotels, cityList] = await Promise.all([loadFeaturedHotels(), cities()]);
 
   const cityHotelCount = new Map<string, number>();
-  for (const h of hotels) {
+  for (const { hotel: h } of hotels) {
     cityHotelCount.set(h.city, (cityHotelCount.get(h.city) ?? 0) + 1);
   }
 
@@ -130,15 +145,15 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Öne Çıkan Oteller */}
+        {/* Öne Çıkan Oteller (Tam Tıklanabilir Fotoğraflı Kartlar) */}
         {hotels.length > 0 && (
           <section className="space-y-4">
             <div>
               <h2 className="text-xl font-semibold">Otellerimiz</h2>
               <p className="text-sm text-muted">Zincirlerimizdeki otelleri keşfedin, oda tiplerini karşılaştırın.</p>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
-              {hotels.map((hotel) => {
+            <div className="grid gap-5 md:grid-cols-2">
+              {hotels.map(({ hotel, coverUrl }) => {
                 const detailHref = `/oteller/${hotel.id}?${searchQuery({
                   city: hotel.city,
                   checkIn: defaultCheckIn,
@@ -146,37 +161,55 @@ export default async function Home() {
                   guests: "2",
                 })}`;
                 return (
-                  <article
+                  <Link
                     key={hotel.id}
-                    className="card flex flex-col justify-between gap-4 transition hover:border-gold hover:shadow-md"
+                    href={detailHref}
+                    className="group relative flex h-64 flex-col justify-between overflow-hidden rounded-xl border border-border-warm bg-gradient-to-br from-header via-hero to-[#262F3D] p-5 text-white no-underline shadow-sm transition hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:no-underline"
                   >
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="badge badge-info">{hotel.chainName}</span>
-                        <span className="text-sm font-medium text-gold" aria-label={`${hotel.starRating} yıldız`}>
-                          {"★".repeat(hotel.starRating)}
-                        </span>
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold">
-                          <Link href={detailHref} className="text-ink hover:text-emerald-brand">
-                            {hotel.name}
-                          </Link>
-                        </h3>
-                        <p className="mt-0.5 text-sm text-muted">
+                    {/* Otel Kapak Fotoğrafı (varsa arka planda tam boy) */}
+                    {coverUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element -- görseller MinIO'dan doğrudan gelir
+                      <img
+                        src={coverUrl}
+                        alt={hotel.name}
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105"
+                      />
+                    )}
+                    {/* Okunabilirlik Gradyanı */}
+                    <div
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-header/95 via-header/45 to-header/25"
+                      aria-hidden="true"
+                    />
+
+                    {/* Üst Satır: Zincir Rozeti & Yıldızlar */}
+                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-full border border-gold/45 bg-header/65 px-3 py-1 text-xs font-medium text-gold-soft backdrop-blur-sm">
+                        {hotel.chainName}
+                      </span>
+                      <span
+                        className="rounded-full border border-white/15 bg-header/60 px-2.5 py-0.5 text-sm font-medium text-gold backdrop-blur-sm"
+                        aria-label={`${hotel.starRating} yıldız`}
+                      >
+                        {"★".repeat(hotel.starRating)}
+                      </span>
+                    </div>
+
+                    {/* Alt Satır: Otel Bilgileri & Ok */}
+                    <div className="relative z-10 flex items-end justify-between gap-4">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-2xl font-bold tracking-tight text-white">{hotel.name}</h3>
+                        <p className="mt-0.5 truncate text-xs text-white/80">
                           {hotel.city} · {hotel.address}
                         </p>
+                        <p className="mt-2 text-[11px] text-gold-soft/85">
+                          Giriş {hotel.checkInTime.slice(0, 5)} · Çıkış {hotel.checkOutTime.slice(0, 5)}
+                        </p>
                       </div>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-warm/70 pt-3 text-xs text-muted">
-                      <span>
-                        Giriş {hotel.checkInTime.slice(0, 5)} · Çıkış {hotel.checkOutTime.slice(0, 5)}
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-header/60 text-gold backdrop-blur-sm transition group-hover:border-gold group-hover:bg-gold group-hover:text-header">
+                        →
                       </span>
-                      <Link href={detailHref} className="btn btn-secondary btn-sm">
-                        Odaları incele →
-                      </Link>
                     </div>
-                  </article>
+                  </Link>
                 );
               })}
             </div>

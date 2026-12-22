@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-const CHROMELESS_ROUTES = new Set(["/giris"]);
+const CHROMELESS_ROUTES = new Set(["/giris", "/kayit"]);
 
 /** Giriş gibi tam ekran sayfalarda üst bar ve alt bilgiyi gizler. */
 export function Chrome({
