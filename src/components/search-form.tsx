@@ -1,3 +1,4 @@
+import { CityCombobox } from "@/components/city-combobox";
 import { addDays, matchCity, MAX_GUESTS, todayInTurkey } from "@/lib/format";
 
 export type SearchValues = { city?: string; checkIn?: string; checkOut?: string; guests?: string };
@@ -42,16 +43,7 @@ export function SearchForm({
       ) : (
         <label className="field sm:col-span-2 lg:col-span-1">
           <span className="field-label">Şehir</span>
-          <select name="sehir" defaultValue={matchCity(cities, values.city) ?? ""} required className="input">
-            <option value="" disabled>
-              İl seçin
-            </option>
-            {cities.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <CityCombobox cities={cities} defaultValue={matchCity(cities, values.city) ?? values.city ?? ""} />
         </label>
       )}
       <label className="field">
