@@ -42,6 +42,14 @@ export default async function ChainAdmin({ params }: PageProps<"/panel/zincirler
                 <Field label="Giriş saati" name="checkInTime" type="time" defaultValue="14:00" />
                 <Field label="Çıkış saati" name="checkOutTime" type="time" defaultValue="12:00" />
               </div>
+              <Field
+                label="Kapak fotoğrafı (isteğe bağlı)"
+                name="coverImage"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hint="JPEG, PNG veya WebP, en fazla 5 MB. Ana sayfadaki otel kartında arka plan olarak görünür."
+                className="sm:col-span-2"
+              />
             </div>
           </ActionForm>
         </Card>

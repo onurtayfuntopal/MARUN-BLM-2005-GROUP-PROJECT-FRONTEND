@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
   experimental: {
     // Görsel yükleme 5 MB; çok parçalı gövdenin ek baytları için biraz pay.
     proxyClientMaxBodySize: "6mb",
+    serverActions: { bodySizeLimit: "6mb" },
     // Derleme işçisi sayısını çekirdek sayısına değil boş belleğe göre seç (Docker'da bellek sınırlı).
     memoryBasedWorkersCount: true,
   },
