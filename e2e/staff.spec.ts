@@ -127,7 +127,7 @@ test("zincir admini fiyat kuralı ekler ve raporları görür", async ({ page })
 
 test("süper admin zincir ve zincir admini oluşturur", async ({ page }) => {
   await login(page, ACCOUNTS.superAdmin);
-  await page.getByRole("link", { name: "Yönetim" }).click();
+  await page.getByRole("navigation", { name: "Panel menüsü" }).getByRole("link", { name: "Yönetim" }).click();
 
   const name = unique("Deneme Zinciri");
   const chainForm = page.locator("form").filter({ hasText: "Zincir oluştur" });
@@ -172,7 +172,7 @@ test("süper admin zincir ve zincir admini oluşturur", async ({ page }) => {
 
   // Zincirin fiyat kuralları (varsayılanlar kopyalandı)
   await page.goto("/panel");
-  await page.getByRole("link", { name: "Yönetim" }).click();
+  await page.getByRole("navigation", { name: "Panel menüsü" }).getByRole("link", { name: "Yönetim" }).click();
   await page.getByTestId("chains").getByRole("link", { name }).click();
   await page.getByRole("link", { name: "Fiyat kuralları" }).click();
   await expect(page.getByText("Sezon").first()).toBeVisible();

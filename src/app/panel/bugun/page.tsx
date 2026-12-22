@@ -44,21 +44,21 @@ export default async function TodayPage({ searchParams }: PageProps<"/panel/bugu
           label="Gelecekler"
           value={list.arrivals.length}
           hint="Check-in bekleyen misafirler"
-          accent="border-l-emerald-600"
+          accent="border-l-emerald-brand"
         />
         <KpiCard
           href="#ayrilacaklar"
           label="Ayrılacaklar"
           value={list.departures.length}
           hint="Bugün çıkış yapacak odalar"
-          accent="border-l-amber-500"
+          accent="border-l-gold"
         />
         <KpiCard
           href="#oteldekiler"
           label="Oteldekiler"
           value={list.inHouse.length}
           hint="Şu an konaklayan misafirler"
-          accent="border-l-sky-600"
+          accent="border-l-header"
         />
       </div>
 

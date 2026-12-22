@@ -138,8 +138,8 @@ export default async function HotelsPage({ searchParams }: PageProps<"/oteller">
                     href={`/oteller?${query}&sirala=${opt.key}`}
                     className={`rounded-full px-3 py-1 text-xs font-medium no-underline transition hover:no-underline ${
                       sort === opt.key
-                        ? "bg-teal-700 text-white"
-                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                        ? "bg-primary text-white"
+                        : "border border-border-warm bg-surface text-ink hover:bg-gold-soft/60"
                     }`}
                   >
                     {opt.label}
@@ -150,25 +150,25 @@ export default async function HotelsPage({ searchParams }: PageProps<"/oteller">
 
             <ul className="space-y-5" data-testid="offers">
               {groupedHotels.map(({ hotel, offers: hotelOffers, minPrice }) => (
-                <li key={hotel.id} className="card space-y-4 transition hover:border-teal-300">
+                <li key={hotel.id} className="card space-y-4 transition hover:border-gold">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge tone="info">{hotel.chainName}</Badge>
-                        <span className="text-sm text-amber-500" aria-label={`${hotel.starRating} yıldız`}>
+                        <span className="text-sm text-gold" aria-label={`${hotel.starRating} yıldız`}>
                           {"★".repeat(hotel.starRating)}
                         </span>
                       </div>
                       <h2 className="text-xl font-semibold">
-                        <Link href={`/oteller/${hotel.id}?${query}`} className="text-slate-900 hover:text-teal-800">
+                        <Link href={`/oteller/${hotel.id}?${query}`} className="text-ink hover:text-emerald-brand">
                           {hotel.name}
                         </Link>
                       </h2>
-                      <p className="text-sm text-slate-500">{hotel.address}</p>
+                      <p className="text-sm text-muted">{hotel.address}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-slate-500">{nights ? `${nights} gece en düşük` : "En düşük"}</p>
-                      <p className="text-xl font-bold text-teal-800">{formatMoney(minPrice.toFixed(2))}</p>
+                      <p className="text-xs text-muted">{nights ? `${nights} gece en düşük` : "En düşük"}</p>
+                      <p className="text-xl font-bold text-header">{formatMoney(minPrice.toFixed(2))}</p>
                     </div>
                   </div>
 
@@ -219,10 +219,10 @@ export default async function HotelsPage({ searchParams }: PageProps<"/oteller">
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2">
             {hotels.map((h) => (
-              <li key={h.id} className="card space-y-2 transition hover:border-teal-300">
+              <li key={h.id} className="card space-y-2 transition hover:border-gold">
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone="info">{h.chainName}</Badge>
-                  <span className="text-sm text-amber-500">{"★".repeat(h.starRating)}</span>
+                  <span className="text-sm text-gold">{"★".repeat(h.starRating)}</span>
                 </div>
                 <h2 className="text-lg font-semibold">
                   <Link href={`/oteller/${h.id}`}>{h.name}</Link>

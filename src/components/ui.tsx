@@ -157,16 +157,16 @@ export function Pagination({
 /** Basit sekme menüsü. */
 export function Tabs({ items, active }: { items: { href: string; label: string; key: string }[]; active: string }) {
   return (
-    <nav className="mb-6 flex flex-wrap gap-1 border-b border-slate-200">
+    <nav className="mb-6 flex flex-wrap gap-1 border-b border-border-warm">
       {items.map((item) => (
         <Link
           key={item.key}
           href={item.href}
           aria-current={item.key === active ? "page" : undefined}
-          className={`-mb-px border-b-2 px-3 py-2 text-sm ${
+          className={`-mb-px border-b-2 px-3 py-2 text-sm no-underline hover:no-underline ${
             item.key === active
-              ? "border-teal-700 font-medium text-teal-800"
-              : "border-transparent text-slate-600 hover:text-slate-900"
+              ? "border-gold font-semibold text-header"
+              : "border-transparent text-muted hover:text-ink"
           }`}
         >
           {item.label}

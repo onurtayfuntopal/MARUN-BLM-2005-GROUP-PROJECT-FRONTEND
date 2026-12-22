@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { call, clientFor } from "@/lib/api/client";
 
@@ -11,6 +12,8 @@ export const cities = cache(async (): Promise<string[]> => {
     const client = await clientFor(undefined);
     return await call(client.GET("/api/v1/cities"));
   } catch (error) {
+    // Next.js'in kendi sinyalleri (sayfanın dinamik olması, yönlendirme) hata sayılmaz; yutulmamalı.
+    unstable_rethrow(error);
     console.error("Şehir listesi alınamadı:", error);
     return [];
   }

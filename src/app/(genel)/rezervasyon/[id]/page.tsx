@@ -36,18 +36,18 @@ export default async function ReservationPage({ params }: PageProps<"/rezervasyo
             <fieldset className="space-y-2 text-sm">
               <legend className="field-label mb-1">Simülasyon sonucu</legend>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-teal-300 has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/50">
-                  <input type="radio" name="scenario" value="SUCCESS" defaultChecked className="mt-0.5 accent-teal-700" />
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border-warm p-3 transition hover:border-gold has-[:checked]:border-emerald-brand has-[:checked]:bg-emerald-brand/8">
+                  <input type="radio" name="scenario" value="SUCCESS" defaultChecked className="mt-0.5 accent-emerald-brand" />
                   <div>
-                    <div className="font-medium text-slate-900">Başarılı ödeme</div>
-                    <div className="text-xs text-slate-500">Ödeme onaylanır, rezervasyon kesinleşir.</div>
+                    <div className="font-medium text-ink">Başarılı ödeme</div>
+                    <div className="text-xs text-muted">Ödeme onaylanır, rezervasyon kesinleşir.</div>
                   </div>
                 </label>
-                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-rose-300 has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50/50">
-                  <input type="radio" name="scenario" value="DECLINED" className="mt-0.5 accent-rose-700" />
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border-warm p-3 transition hover:border-danger/50 has-[:checked]:border-danger has-[:checked]:bg-danger/8">
+                  <input type="radio" name="scenario" value="DECLINED" className="mt-0.5 accent-danger" />
                   <div>
-                    <div className="font-medium text-slate-900">Reddedilen ödeme</div>
-                    <div className="text-xs text-slate-500">Ödeme reddedilir, rezervasyon beklemede kalır.</div>
+                    <div className="font-medium text-ink">Reddedilen ödeme</div>
+                    <div className="text-xs text-muted">Ödeme reddedilir, rezervasyon beklemede kalır.</div>
                   </div>
                 </label>
               </div>
