@@ -25,7 +25,7 @@ export function PriceBreakdown({
 }) {
   return (
     <div className="space-y-3 text-sm" data-testid="price-breakdown">
-      <div className="overflow-x-auto rounded-md border border-slate-100">
+      <div className="overflow-x-auto rounded-md border border-border-warm">
         <table className="table">
           <thead>
             <tr>
@@ -54,13 +54,13 @@ export function PriceBreakdown({
         </table>
       </div>
 
-      <dl className="space-y-1.5 rounded-md bg-slate-50 p-3">
-        <div className="flex justify-between text-slate-600">
+      <dl className="space-y-1.5 rounded-md border border-border-warm/70 bg-row-alt/60 p-3">
+        <div className="flex justify-between text-muted">
           <dt>Ara toplam ({nights.length} gece)</dt>
-          <dd className="font-medium text-slate-800">{formatMoney(subtotal)}</dd>
+          <dd className="font-medium text-ink">{formatMoney(subtotal)}</dd>
         </div>
         {adjustments.map((a) => (
-          <div key={a.ruleType} className="flex justify-between text-emerald-800">
+          <div key={a.ruleType} className="flex justify-between text-emerald-brand">
             <dt className="flex items-center gap-1.5">
               <span>{RULE_LABELS[a.ruleType] ?? a.ruleType}</span>
               <span className="badge badge-success">{formatMultiplier(a.multiplier)}</span>
@@ -68,9 +68,9 @@ export function PriceBreakdown({
             <dd className="font-medium">{formatMoney(a.amount)}</dd>
           </div>
         ))}
-        <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+        <div className="flex justify-between border-t border-border-warm pt-2 text-base font-bold text-ink">
           <dt>Toplam</dt>
-          <dd className="text-teal-800" data-testid="price-total">
+          <dd className="text-header" data-testid="price-total">
             {formatMoney(total)}
           </dd>
         </div>

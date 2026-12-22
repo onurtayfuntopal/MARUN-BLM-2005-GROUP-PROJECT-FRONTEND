@@ -93,25 +93,25 @@ export async function ReportsSection({
           label="Ortalama doluluk"
           value={sellable ? `%${avgOccupancy}` : "—"}
           hint={sellable ? `${occupied} / ${sellable} oda-gece` : "Veri yok"}
-          tone="text-teal-800"
+          tone="text-header"
         />
         <SummaryCard
           label="Toplam tahsilat"
           value={formatMoney(totals.charged.toFixed(2))}
           hint={`${fromMonth} – ${toMonth}`}
-          tone="text-slate-900"
+          tone="text-ink"
         />
         <SummaryCard
           label="Toplam iade"
           value={formatMoney(totals.refunded.toFixed(2))}
           hint="İptal ve değişiklik iadeleri"
-          tone="text-rose-700"
+          tone="text-danger"
         />
         <SummaryCard
           label="Net gelir"
           value={formatMoney(totals.net.toFixed(2))}
           hint="Tahsilat − iade"
-          tone="text-emerald-700"
+          tone="text-emerald-brand"
         />
       </div>
 
@@ -124,9 +124,9 @@ export async function ReportsSection({
               return (
                 <div key={month} className="grid grid-cols-[72px_1fr_110px] items-center gap-3 text-sm">
                   <span className="font-mono text-xs text-slate-600">{month}</span>
-                  <div className="h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                  <div className="h-3 overflow-hidden rounded-full bg-row-alt" aria-hidden="true">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all"
+                      className="h-full rounded-full bg-gradient-to-r from-header to-gold transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -160,10 +160,10 @@ export async function ReportsSection({
                     </td>
                     <td>
                       <div className="flex items-center gap-2">
-                        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-row-alt" aria-hidden="true">
                           <div
                             className={`h-full rounded-full ${
-                              n.percent >= 80 ? "bg-amber-500" : "bg-teal-600"
+                              n.percent >= 80 ? "bg-gold" : "bg-emerald-brand"
                             }`}
                             style={{ width: `${Math.min(100, n.percent)}%` }}
                           />
@@ -200,15 +200,15 @@ export async function ReportsSection({
                     <td className="font-mono text-xs">{l.month}</td>
                     <td className="font-medium text-slate-900">{l.hotelName}</td>
                     <td className="text-right whitespace-nowrap">{formatMoney(l.charged)}</td>
-                    <td className="text-right whitespace-nowrap text-rose-700">{formatMoney(l.refunded)}</td>
-                    <td className="text-right font-semibold whitespace-nowrap text-emerald-800">{formatMoney(l.net)}</td>
+                    <td className="text-right whitespace-nowrap text-danger">{formatMoney(l.refunded)}</td>
+                    <td className="text-right font-semibold whitespace-nowrap text-emerald-brand">{formatMoney(l.net)}</td>
                   </tr>
                 ))}
-                <tr className="bg-slate-50 font-semibold">
+                <tr className="bg-row-alt font-semibold">
                   <td colSpan={2}>Toplam</td>
                   <td className="text-right whitespace-nowrap">{formatMoney(totals.charged.toFixed(2))}</td>
-                  <td className="text-right whitespace-nowrap text-rose-700">{formatMoney(totals.refunded.toFixed(2))}</td>
-                  <td className="text-right whitespace-nowrap text-emerald-800">{formatMoney(totals.net.toFixed(2))}</td>
+                  <td className="text-right whitespace-nowrap text-danger">{formatMoney(totals.refunded.toFixed(2))}</td>
+                  <td className="text-right whitespace-nowrap text-emerald-brand">{formatMoney(totals.net.toFixed(2))}</td>
                 </tr>
               </tbody>
             </table>
