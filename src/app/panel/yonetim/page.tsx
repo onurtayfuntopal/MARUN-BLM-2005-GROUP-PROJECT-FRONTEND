@@ -29,7 +29,11 @@ export default async function SystemAdmin() {
                   action={setChainActive.bind(null, c.id, !c.active)}
                   submitLabel={c.active ? "Pasifleştir" : "Etkinleştir"}
                   variant="secondary"
-                  confirm={c.active ? `${c.name} pasifleştirilsin mi? Otelleri aramalarda görünmez.` : undefined}
+                  confirm={
+                    c.active
+                      ? { title: `${c.name} pasifleştirilsin mi?`, message: "Zincirin otelleri aramalarda görünmez.", tone: "danger" }
+                      : { title: `${c.name} etkinleştirilsin mi?` }
+                  }
                 />
               </li>
             ))}

@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { acceptDialogs, dayFromToday, unique } from "./helpers";
+import { confirmDialog, dayFromToday, toast, unique } from "./helpers";
 
 test("müşteri kayıt olur, arar, rezervasyon yapar, öder ve iptal eder", async ({ page, context }) => {
-  acceptDialogs(page);
   const email = `${unique("musteri")}@test.example`;
 
   // Kayıt ve otomatik giriş
@@ -41,7 +40,7 @@ test("müşteri kayıt olur, arar, rezervasyon yapar, öder ve iptal eder", asyn
   const payment = page.getByTestId("payment-form");
   await payment.getByLabel("Reddedilen ödeme").check();
   await payment.getByRole("button", { name: "Ödemeyi tamamla" }).click();
-  await expect(payment.getByRole("alert")).toContainText("Ödeme reddedildi");
+  await expect(toast(page, "Ödeme reddedildi")).toBeVisible();
   await expect(page.getByTestId("reservation-status")).toHaveText("Ödeme bekliyor");
 
   // Başarılı ödeme
@@ -58,6 +57,7 @@ test("müşteri kayıt olur, arar, rezervasyon yapar, öder ve iptal eder", asyn
   // İptal: girişe 48 saatten fazla var, tam iade
   await page.getByRole("link", { name: code }).click();
   await page.getByTestId("cancel-form").getByRole("button", { name: "Rezervasyonu iptal et" }).click();
+  await confirmDialog(page, "Rezervasyon iptal edilsin mi?");
   await expect(page.getByTestId("reservation-status")).toHaveText("İptal edildi");
   await expect(page.getByTestId("cancellation-note")).toContainText("ödenen net tutar ₺0,00");
   await expect(page.getByTestId("payments")).toContainText("İade");

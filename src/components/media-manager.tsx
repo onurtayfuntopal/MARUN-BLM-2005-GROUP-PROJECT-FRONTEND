@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
+import { toast } from "sonner";
+import { useConfirm } from "@/components/confirm";
 
 type Image = { id: string; url: string; cover: boolean; sortOrder: number };
 type Result = { ok?: boolean; message?: string; error?: string };
@@ -29,19 +31,24 @@ export function MediaManager({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [result, setResult] = useState<Result | null>(null);
+  const ask = useConfirm();
   const sorted = [...images].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  function notify(result: Result) {
+    if (result.error) toast.error(result.error);
+    else if (result.ok && result.message) toast.success(result.message);
+  }
 
   function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const file = (form.elements.namedItem("file") as HTMLInputElement).files?.[0];
     if (!file) {
-      setResult({ error: "Bir görsel seçin." });
+      notify({ error: "Bir görsel seçin." });
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setResult({ error: "Görsel en fazla 5 MB olabilir." });
+      notify({ error: "Görsel en fazla 5 MB olabilir." });
       return;
     }
     const data = new FormData();
@@ -49,7 +56,7 @@ export function MediaManager({
     startTransition(async () => {
       const response = await fetch(`/api/media/${kind}/${ownerId}`, { method: "POST", body: data });
       const body = (await response.json().catch(() => ({ error: "Yükleme başarısız." }))) as Result;
-      setResult(body);
+      notify(body);
       if (response.ok) {
         form.reset();
         router.refresh();
@@ -58,7 +65,7 @@ export function MediaManager({
   }
 
   function act(operation: () => Promise<Result>) {
-    startTransition(async () => setResult(await operation()));
+    startTransition(async () => notify(await operation()));
   }
 
   function move(index: number, delta: number) {
@@ -103,7 +110,15 @@ export function MediaManager({
                   type="button"
                   className="btn btn-danger btn-sm"
                   disabled={pending}
-                  onClick={() => window.confirm("Görsel silinsin mi?") && act(() => remove(image.id))}
+                  onClick={async () => {
+                    const accepted = await ask({
+                      title: "Görsel silinsin mi?",
+                      message: "Görsel kalıcı olarak silinir; bu işlem geri alınamaz.",
+                      confirmLabel: "Sil",
+                      tone: "danger",
+                    });
+                    if (accepted) act(() => remove(image.id));
+                  }}
                 >
                   Sil
                 </button>
@@ -119,16 +134,6 @@ export function MediaManager({
         </button>
         <span className="text-xs text-slate-500">JPEG, PNG veya WebP; en fazla 5 MB, en fazla 10 görsel.</span>
       </form>
-      {!pending && result?.error && (
-        <p role="alert" className="alert alert-error">
-          {result.error}
-        </p>
-      )}
-      {!pending && result?.ok && result.message && (
-        <p role="status" className="alert alert-success">
-          {result.message}
-        </p>
-      )}
     </section>
   );
 }

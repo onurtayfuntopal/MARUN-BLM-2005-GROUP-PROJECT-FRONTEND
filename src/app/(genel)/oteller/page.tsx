@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Badge, Empty, Notice, PageTitle } from "@/components/ui";
 import { POPULAR_CITIES, readSearch, SearchForm, searchQuery } from "@/components/search-form";
 import { ApiError, api, call, type Schemas } from "@/lib/api/client";
+import { cities } from "@/lib/cities";
 import { errorMessage } from "@/lib/errors";
 import { addDays, formatMoney, nightsBetween, todayInTurkey } from "@/lib/format";
 import { schemas } from "@/lib/schemas";
@@ -20,6 +21,7 @@ const SORT_OPTIONS: ReadonlyArray<{ key: SortKey; label: string }> = [
 export default async function HotelsPage({ searchParams }: PageProps<"/oteller">) {
   const rawParams = await searchParams;
   const values = readSearch(rawParams);
+  const cityList = await cities();
   const sortParam = typeof rawParams.sirala === "string" ? rawParams.sirala : "fiyat_artan";
   const sort: SortKey =
     sortParam === "fiyat_azalan" || sortParam === "yildiz" ? sortParam : "fiyat_artan";
@@ -31,7 +33,7 @@ export default async function HotelsPage({ searchParams }: PageProps<"/oteller">
     return (
       <div className="space-y-6">
         <PageTitle title="Otel ara" />
-        <SearchForm values={values} />
+        <SearchForm values={values} cities={cityList} />
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-slate-500">Popüler şehirler:</span>
           {POPULAR_CITIES.map((c) => (
@@ -100,7 +102,7 @@ export default async function HotelsPage({ searchParams }: PageProps<"/oteller">
   return (
     <div className="space-y-6">
       <PageTitle title={`${values.city} otelleri`} />
-      <SearchForm values={values} />
+      <SearchForm values={values} cities={cityList} />
       {problem && <Notice kind="error">{problem}</Notice>}
 
       {offers !== null &&

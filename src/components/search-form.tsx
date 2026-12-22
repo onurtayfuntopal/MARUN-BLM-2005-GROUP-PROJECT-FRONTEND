@@ -1,4 +1,4 @@
-import { addDays, todayInTurkey } from "@/lib/format";
+import { addDays, matchCity, MAX_GUESTS, todayInTurkey } from "@/lib/format";
 
 export type SearchValues = { city?: string; checkIn?: string; checkOut?: string; guests?: string };
 
@@ -12,11 +12,14 @@ export const POPULAR_CITIES = [
 /** Otel arama formu; sonuçlar adres çubuğunda kalır (paylaşılabilir). */
 export function SearchForm({
   values,
+  cities = [],
   action = "/oteller",
   hideCity,
   className,
 }: {
   values: SearchValues;
+  /** 81 il; hideCity ile gerekmez. */
+  cities?: readonly string[];
   action?: string;
   hideCity?: boolean;
   className?: string;
@@ -39,19 +42,16 @@ export function SearchForm({
       ) : (
         <label className="field sm:col-span-2 lg:col-span-1">
           <span className="field-label">Şehir</span>
-          <input
-            name="sehir"
-            list="sehir-onerileri"
-            defaultValue={values.city}
-            required
-            placeholder="ör. İstanbul, İzmir, Muğla"
-            className="input"
-          />
-          <datalist id="sehir-onerileri">
-            {POPULAR_CITIES.map((c) => (
-              <option key={c.name} value={c.name} />
+          <select name="sehir" defaultValue={matchCity(cities, values.city) ?? ""} required className="input">
+            <option value="" disabled>
+              İl seçin
+            </option>
+            {cities.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
             ))}
-          </datalist>
+          </select>
         </label>
       )}
       <label className="field">
@@ -64,7 +64,7 @@ export function SearchForm({
       </label>
       <label className="field">
         <span className="field-label">Kişi</span>
-        <input name="kisi" type="number" min={1} max={20} defaultValue={values.guests ?? "2"} required className="input" />
+        <input name="kisi" type="number" min={1} max={MAX_GUESTS} defaultValue={values.guests ?? "2"} required className="input" />
       </label>
       <button type="submit" className="btn btn-primary h-[38px] w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
         {hideCity ? "Fiyatları göster" : "Ara"}

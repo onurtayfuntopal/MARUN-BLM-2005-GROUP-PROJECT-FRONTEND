@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_GUESTS } from "@/lib/format";
 
 /**
  * Form şemaları. Aynı şema tarayıcıda (gönderimden önce) ve Next.js sunucusunda (Server Action'da) kullanılır.
@@ -29,6 +30,9 @@ const newPassword = z
   .string({ error: "Şifre gerekli" })
   .min(8, { error: "Şifre en az 8 karakter olmalı" })
   .refine((v) => new TextEncoder().encode(v).length <= 72, { error: "Şifre çok uzun" });
+
+/** 81 ilden seçim; seçilmeyen (boş) liste kutusu formda hiç gönderilmez. */
+const city = z.string({ error: "Şehir seçin" }).trim().min(1, { error: "Şehir seçin" }).max(100);
 
 const isoDate = (label: string) =>
   z.string({ error: `${label} gerekli` }).regex(/^\d{4}-\d{2}-\d{2}$/, { error: `${label} geçersiz` });
@@ -85,15 +89,15 @@ export const schemas = {
       error: "Yeni şifreler aynı değil",
       path: ["newPasswordRepeat"],
     }),
-  search: stay({ city: text("Şehir", 100), guests: count("Kişi sayısı", 1, 20) }),
+  search: stay({ city: city, guests: count("Kişi sayısı", 1, MAX_GUESTS) }),
   reserve: stay({
     roomTypeId: z.uuid(),
-    guests: count("Kişi sayısı", 1, 20),
+    guests: count("Kişi sayısı", 1, MAX_GUESTS),
     expectedTotal: z.string().optional(),
     phone: optionalText("Telefon", 30),
     guestId: z.uuid().optional().or(z.literal("").transform(() => undefined)),
   }),
-  change: stay({ guests: count("Kişi sayısı", 1, 20) }),
+  change: stay({ guests: count("Kişi sayısı", 1, MAX_GUESTS) }),
   guest: z.object({ fullName: text("Ad soyad", 150), email, phone: text("Telefon", 30) }),
   staff: z.object({
     email,
@@ -105,7 +109,7 @@ export const schemas = {
   chain: z.object({ name: text("Zincir adı", 150) }),
   hotel: z.object({
     name: text("Otel adı", 150),
-    city: text("Şehir", 100),
+    city: city,
     address: text("Adres", 300),
     phone: optionalText("Telefon", 30),
     email: z
@@ -122,7 +126,7 @@ export const schemas = {
     name: text("Oda tipi adı", 100),
     description: optionalText("Açıklama", 2000),
     basePrice: amount("Taban fiyat"),
-    capacity: count("Kapasite", 1, 20),
+    capacity: count("Kapasite", 1, MAX_GUESTS),
   }),
   room: z.object({
     roomTypeId: z.uuid({ error: "Oda tipi seçin" }),

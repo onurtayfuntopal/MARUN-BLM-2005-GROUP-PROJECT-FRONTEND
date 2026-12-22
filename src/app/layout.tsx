@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ConfirmProvider } from "@/components/confirm";
+import { Toaster } from "@/components/toaster";
 import { logout } from "@/lib/actions/auth";
 import { currentUser, hasRole, isStaff } from "@/lib/auth/session";
 import "./globals.css";
@@ -13,11 +15,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="tr">
       <body className="flex min-h-screen flex-col">
-        <Header />
-        <main className="flex w-full flex-1 flex-col">{children}</main>
-        <footer className="border-t border-border-warm bg-surface/60 py-4 text-center text-xs text-muted">
-          Sözde Hotel · BLM 2005 grup projesi · Ödemeler simülasyondur
-        </footer>
+        <ConfirmProvider>
+          <Header />
+          <main className="flex w-full flex-1 flex-col">{children}</main>
+          <footer className="border-t border-border-warm bg-surface/60 py-4 text-center text-xs text-muted">
+            Sözde Hotel · BLM 2005 grup projesi · Ödemeler simülasyondur
+          </footer>
+        </ConfirmProvider>
+        <Toaster />
       </body>
     </html>
   );
