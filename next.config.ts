@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   // Her sayfa oturum çerezini okuduğu için istek anında üretilir; Cache Components kullanılmaz.
   cacheComponents: false,
   poweredByHeader: false,
+  // PDF yazı tipi çalışma anında dosyadan okunur; standalone çıktıya elle eklenir.
+  outputFileTracingIncludes: {
+    "/rezervasyon/[id]/pdf": ["./node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf", "./node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf", "./node_modules/dejavu-fonts-ttf/ttf/DejaVuSerif-Bold.ttf"],
+  },
   images: {
     unoptimized: true,
     remotePatterns: [

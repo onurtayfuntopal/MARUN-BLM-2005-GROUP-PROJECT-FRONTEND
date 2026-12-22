@@ -52,6 +52,28 @@ export async function pay(reservationId: string, idempotencyKey: string, _: Acti
   });
 }
 
+/**
+ * Kartlı ödeme adımı: simüle ödemeyi alır, başarılıysa onay sayfasına geçer. Kart bilgisi bu aşamaya hiç gelmez;
+ * KVKK onayı sunucuda da denetlenir.
+ */
+export async function payByCard(reservationId: string, idempotencyKey: string, _: ActionState, data: FormData) {
+  if (data.get("kvkk") !== "true") return { error: "KVKK aydınlatma metni onaylanmalıdır." };
+  const result = await run(async () => {
+    await call(
+      (await api()).POST("/api/v1/reservations/{id}/payments", {
+        params: { path: { id: reservationId }, header: { "Idempotency-Key": idempotencyKey } },
+        body: { scenario: scenarioOf(data) },
+      }),
+    );
+  });
+  if (!result.ok) {
+    // Reddedilen ödeme de kaydedilir; yeni deneme için yeni anahtar gelsin.
+    refresh();
+    return result;
+  }
+  redirect(`/rezervasyon/${reservationId}`);
+}
+
 export async function cancelReservation(reservationId: string, _: ActionState, data: FormData) {
   const reason = String(data.get("reason") ?? "").trim() || undefined;
   return run(async () => {
