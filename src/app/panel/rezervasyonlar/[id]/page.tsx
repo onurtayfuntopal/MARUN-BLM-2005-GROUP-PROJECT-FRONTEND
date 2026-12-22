@@ -49,7 +49,13 @@ export default async function StaffReservation({ params }: PageProps<"/panel/rez
             {rooms.length === 0 ? (
               <p className="text-sm text-slate-500">Taşınabilecek başka oda yok.</p>
             ) : (
-              <ActionForm action={changeRoom.bind(null, r.id)} submitLabel="Odayı değiştir" variant="secondary" inline>
+              <ActionForm
+                action={changeRoom.bind(null, r.id)}
+                submitLabel="Odayı değiştir"
+                variant="secondary"
+                inline
+                confirm={{ title: "Misafirin odası değiştirilsin mi?" }}
+              >
                 <select name="roomId" className="input" aria-label="Yeni oda" defaultValue="">
                   <option value="" disabled>
                     Oda seçin
@@ -70,7 +76,10 @@ export default async function StaffReservation({ params }: PageProps<"/panel/rez
               action={cancelReservation.bind(null, r.id)}
               submitLabel="İptal et"
               variant="danger"
-              confirm="Rezervasyon iptal edilsin mi?"
+              confirm={{
+                title: `${r.code} iptal edilsin mi?`,
+                message: "İptal kuralına göre kesinti uygulanabilir. Bu işlem geri alınamaz.",
+              }}
               inline
             >
               <Field label="İptal nedeni" name="reason" maxLength={500} />

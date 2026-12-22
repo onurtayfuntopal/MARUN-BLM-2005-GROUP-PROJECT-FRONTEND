@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ACCOUNTS, login } from "./helpers";
+import { ACCOUNTS, login, toast } from "./helpers";
 
 test("korumalı sayfa oturum yoksa giriş sayfasına yönlendirir", async ({ page }) => {
   await page.goto("/panel");
@@ -57,5 +57,5 @@ test("hatalı giriş Türkçe mesaj gösterir", async ({ page }) => {
   await form.getByLabel("E-posta").fill("yok@test.example");
   await form.getByLabel("Şifre").fill("yanlis");
   await form.getByRole("button", { name: "Giriş yap" }).click();
-  await expect(form.getByRole("alert")).toContainText("E-posta veya şifre hatalı");
+  await expect(toast(page, "E-posta veya şifre hatalı")).toBeVisible();
 });

@@ -93,13 +93,25 @@ function RuleTable({ rules, editable, overridden }: { rules: Rule[]; editable?: 
             {editable && (
               <td>
                 <div className="flex flex-wrap items-end gap-2">
-                  <ActionForm action={updateRuleMultiplier.bind(null, r.id)} schema="multiplier" submitLabel="Kaydet" variant="secondary" inline>
+                  <ActionForm
+                    action={updateRuleMultiplier.bind(null, r.id)}
+                    schema="multiplier"
+                    submitLabel="Kaydet"
+                    variant="secondary"
+                    inline
+                    confirm={{ title: "Çarpan güncellensin mi?", message: "Yalnızca yeni fiyat hesaplamalarını etkiler." }}
+                  >
                     <input name="multiplier" defaultValue={r.multiplier} className="input w-24" aria-label="Çarpan" />
                   </ActionForm>
                   <ActionForm
                     action={setRuleActive.bind(null, r.id, !r.active)}
                     submitLabel={r.active ? "Pasifleştir" : "Etkinleştir"}
                     variant="secondary"
+                    confirm={
+                      r.active
+                        ? { title: "Fiyat kuralı pasifleştirilsin mi?", message: "Yeni fiyat hesaplamalarında uygulanmaz.", tone: "danger" }
+                        : { title: "Fiyat kuralı etkinleştirilsin mi?" }
+                    }
                   />
                 </div>
               </td>

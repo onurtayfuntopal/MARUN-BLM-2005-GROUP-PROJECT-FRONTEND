@@ -9,17 +9,31 @@ export function FrontDeskButtons({ reservation: r }: { reservation: Schemas["Res
   return (
     <div className="flex flex-wrap gap-2">
       {r.status === "CONFIRMED" && r.checkIn <= today && (
-        <ActionForm action={checkIn.bind(null, r.id)} submitLabel="Check-in" testId={`check-in-${r.code}`} />
+        <ActionForm
+          action={checkIn.bind(null, r.id)}
+          submitLabel="Check-in"
+          confirm={{ title: `${r.code} için check-in yapılsın mı?` }}
+          testId={`check-in-${r.code}`}
+        />
       )}
       {r.status === "CHECKED_IN" && (
-        <ActionForm action={checkOut.bind(null, r.id)} submitLabel="Check-out" testId={`check-out-${r.code}`} />
+        <ActionForm
+          action={checkOut.bind(null, r.id)}
+          submitLabel="Check-out"
+          confirm={{ title: `${r.code} için check-out yapılsın mı?`, message: "Oda boşaltılmış sayılır." }}
+          testId={`check-out-${r.code}`}
+        />
       )}
       {r.status === "CONFIRMED" && r.checkIn < today && (
         <ActionForm
           action={markNoShow.bind(null, r.id)}
           submitLabel="Gelmedi"
           variant="secondary"
-          confirm="Misafir gelmedi olarak işaretlensin mi? İlk gece ücreti kesilir."
+          confirm={{
+            title: "Misafir gelmedi olarak işaretlensin mi?",
+            message: "İlk gece ücreti kesilir, kalan tutar iade edilir. Bu işlem geri alınamaz.",
+            tone: "danger",
+          }}
         />
       )}
     </div>

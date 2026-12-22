@@ -1,6 +1,8 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { useConfirm, type ConfirmOptions } from "@/components/confirm";
 import { formValues, initialState, type ActionState } from "@/lib/form";
 import { schemas, type SchemaName } from "@/lib/schemas";
 
@@ -9,8 +11,8 @@ type Props = {
   /** Gönderimden önce tarayıcıda çalışan, sunucudakiyle aynı şema. */
   schema?: SchemaName;
   submitLabel: string;
-  /** Verilirse gönderimden önce onay sorulur. */
-  confirm?: string;
+  /** Verilirse gönderimden önce onay penceresi açılır. Metin verilirse başlık olur. */
+  confirm?: string | ConfirmOptions;
   /** Başarıdan sonra alanlar temizlensin mi. */
   resetOnSuccess?: boolean;
   variant?: "primary" | "secondary" | "danger";
@@ -46,28 +48,45 @@ export function ActionForm({
   const [state, dispatch, pending] = useActionState(action, initialState);
   const [clientProblems, setClientProblems] = useState<string[] | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  const ask = useConfirm();
 
+  // Her yanıt yeni bir nesnedir; bildirim yanıt başına bir kez gösterilir.
   useEffect(() => {
-    if (state.ok && resetOnSuccess) form.current?.reset();
+    if (state === initialState) return;
+    if (state.ok) {
+      if (state.message) toast.success(state.message);
+      if (resetOnSuccess) form.current?.reset();
+    } else if (state.error) {
+      toast.error(state.error);
+    }
   }, [state, resetOnSuccess]);
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     if (schema) {
       const result = schemas[schema].safeParse(formValues(data));
       if (!result.success) {
         setClientProblems(result.error.issues.map((i) => i.message));
+        toast.error("Girilen bilgileri kontrol edin.");
         return;
       }
     }
-    if (confirm && !window.confirm(confirm)) return;
     setClientProblems(null);
+    if (confirm) {
+      const options = typeof confirm === "string" ? { title: confirm } : confirm;
+      const accepted = await ask({
+        confirmLabel: submitLabel,
+        tone: variant === "danger" ? "danger" : "primary",
+        ...options,
+      });
+      if (!accepted) return;
+    }
     startTransition(() => dispatch(data));
   }
 
-  const problems = clientProblems ?? state.problems ?? [];
-  const error = clientProblems ? "Girilen bilgileri kontrol edin." : state.error;
+  // Alan hataları formun yanında kalır; genel mesaj bildirim olarak görünür.
+  const problems = clientProblems ?? (state.ok ? [] : (state.problems ?? []));
 
   return (
     <form ref={form} onSubmit={submit} className={className} data-testid={testId} noValidate>
@@ -79,22 +98,12 @@ export function ActionForm({
           </button>
         </div>
       </div>
-      {!pending && error && (
-        <div role="alert" className="alert alert-error mt-3">
-          <p>{error}</p>
-          {problems.length > 0 && (
-            <ul className="mt-1 list-disc pl-5">
-              {problems.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-      {!pending && !error && state.ok && state.message && (
-        <p role="status" className="alert alert-success mt-3">
-          {state.message}
-        </p>
+      {!pending && problems.length > 0 && (
+        <ul role="alert" className="alert alert-error mt-3 list-disc pl-8">
+          {problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
       )}
       {!pending && state.ok && state.secret && (
         <p role="status" className="alert alert-info mt-3">

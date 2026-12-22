@@ -37,7 +37,27 @@ export function dayFromToday(days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Pencere onay kutularını (confirm) kabul eder. */
-export function acceptDialogs(page: Page) {
-  page.on("dialog", (dialog) => dialog.accept());
+/**
+ * Uygulamanın onay penceresini bekler ve onaylar. Tarayıcının kendi confirm kutusu kullanılmadığı için ayrıca
+ * page.on("dialog") gerekmez; açılırsa test başarısız olur.
+ */
+export async function confirmDialog(page: Page, title?: string | RegExp) {
+  const dialog = page.getByTestId("confirm-dialog");
+  await expect(dialog).toBeVisible();
+  if (title) await expect(dialog.getByRole("heading")).toHaveText(title);
+  await dialog.getByTestId("confirm-accept").click();
+  await expect(dialog).toBeHidden();
+}
+
+/** Onay penceresinde vazgeçer. */
+export async function cancelDialog(page: Page) {
+  const dialog = page.getByTestId("confirm-dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Vazgeç" }).click();
+  await expect(dialog).toBeHidden();
+}
+
+/** Sonner bildirimi. */
+export function toast(page: Page, text: string | RegExp) {
+  return page.locator("[data-sonner-toast]").filter({ hasText: text });
 }

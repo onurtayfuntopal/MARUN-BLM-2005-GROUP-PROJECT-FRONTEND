@@ -40,7 +40,13 @@ export default async function RoomsAdmin({ params }: PageProps<"/panel/oteller/[
                   <td className="font-medium">{room.roomNumber}</td>
                   <td>{room.floor}</td>
                   <td>
-                    <ActionForm action={changeRoomType.bind(null, room.id)} submitLabel="Değiştir" variant="secondary" inline>
+                    <ActionForm
+                      action={changeRoomType.bind(null, room.id)}
+                      submitLabel="Değiştir"
+                      variant="secondary"
+                      inline
+                      confirm={{ title: `Oda ${room.roomNumber} için oda tipi değiştirilsin mi?` }}
+                    >
                       <select name="roomTypeId" defaultValue={room.roomTypeId} className="input" aria-label={`Oda ${room.roomNumber} tipi`}>
                         {typeOptions.map(([value, label]) => (
                           <option key={value} value={value}>
@@ -61,11 +67,20 @@ export default async function RoomsAdmin({ params }: PageProps<"/panel/oteller/[
                         action={setRoomStatus.bind(null, room.id, "OUT_OF_SERVICE")}
                         submitLabel="Bakıma al"
                         variant="secondary"
-                        confirm={`Oda ${room.roomNumber} bakıma alınsın mı?`}
+                        confirm={{
+                          title: `Oda ${room.roomNumber} bakıma alınsın mı?`,
+                          message: "Oda kullanıma açılana kadar yeni rezervasyonlarda satılmaz.",
+                          tone: "danger",
+                        }}
                       />
                     )}
                     {room.status === "OUT_OF_SERVICE" && (
-                      <ActionForm action={setRoomStatus.bind(null, room.id, "ACTIVE")} submitLabel="Kullanıma aç" variant="secondary" />
+                      <ActionForm
+                        action={setRoomStatus.bind(null, room.id, "ACTIVE")}
+                        submitLabel="Kullanıma aç"
+                        variant="secondary"
+                        confirm={{ title: `Oda ${room.roomNumber} kullanıma açılsın mı?`, message: "Oda yeniden satışa girer." }}
+                      />
                     )}
                   </td>
                 </tr>

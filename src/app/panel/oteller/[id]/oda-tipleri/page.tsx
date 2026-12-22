@@ -3,6 +3,7 @@ import { HotelHeader } from "@/components/admin/hotel-header";
 import { Badge, Card, Empty, Field } from "@/components/ui";
 import { createRoomType, setRoomTypeActive, updateRoomType } from "@/lib/actions/admin";
 import { api, load } from "@/lib/api/client";
+import { MAX_GUESTS } from "@/lib/format";
 
 export const metadata = { title: "Oda tipleri" };
 
@@ -42,13 +43,31 @@ export default async function RoomTypesAdmin({ params }: PageProps<"/panel/otell
               action={setRoomTypeActive.bind(null, t.id, !t.active)}
               submitLabel={t.active ? "Satıştan kaldır" : "Satışa aç"}
               variant="secondary"
+              confirm={
+                t.active
+                  ? {
+                      title: `${t.name} satıştan kaldırılsın mı?`,
+                      message: "Bu tipteki odalar aramalarda görünmez; mevcut rezervasyonlar sürer.",
+                      tone: "danger",
+                    }
+                  : { title: `${t.name} satışa açılsın mı?` }
+              }
             />
           </div>
-          <ActionForm action={updateRoomType.bind(null, t.id)} schema="roomType" submitLabel="Kaydet" variant="secondary">
+          <ActionForm
+            action={updateRoomType.bind(null, t.id)}
+            schema="roomType"
+            submitLabel="Kaydet"
+            variant="secondary"
+            confirm={{
+              title: `${t.name} güncellensin mi?`,
+              message: "Fiyat değişikliği yalnızca yeni rezervasyonları etkiler.",
+            }}
+          >
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="Ad" name="name" defaultValue={t.name} required />
               <Field label="Gecelik taban fiyat (TL)" name="basePrice" defaultValue={t.basePrice} required inputMode="decimal" />
-              <Field label="Kapasite" name="capacity" type="number" min={1} max={20} defaultValue={t.capacity} required />
+              <Field label="Kapasite" name="capacity" type="number" min={1} max={MAX_GUESTS} defaultValue={t.capacity} required />
             </div>
             <label className="field">
               <span className="field-label">Açıklama</span>
@@ -63,7 +82,7 @@ export default async function RoomTypesAdmin({ params }: PageProps<"/panel/otell
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Ad" name="name" required />
             <Field label="Gecelik taban fiyat (TL)" name="basePrice" required inputMode="decimal" placeholder="ör. 1500.00" />
-            <Field label="Kapasite" name="capacity" type="number" min={1} max={20} defaultValue={2} required />
+            <Field label="Kapasite" name="capacity" type="number" min={1} max={MAX_GUESTS} defaultValue={2} required />
           </div>
           <label className="field">
             <span className="field-label">Açıklama</span>

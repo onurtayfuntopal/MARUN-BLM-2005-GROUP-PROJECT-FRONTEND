@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Badge, Empty, Notice, PageTitle } from "@/components/ui";
 import { POPULAR_CITIES, readSearch, SearchForm, searchQuery } from "@/components/search-form";
 import { ApiError, api, call, type Schemas } from "@/lib/api/client";
+import { cities } from "@/lib/cities";
 import { errorMessage } from "@/lib/errors";
 import { addDays, formatMoney, nightsBetween, todayInTurkey } from "@/lib/format";
 import { schemas } from "@/lib/schemas";
@@ -27,6 +28,7 @@ const BUDGET_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
 export default async function HotelsPage({ searchParams }: PageProps<"/oteller">) {
   const rawParams = await searchParams;
   const values = readSearch(rawParams);
+  const cityList = await cities();
 
   const today = todayInTurkey();
   const effectiveCheckIn = values.checkIn ?? addDays(today, 7);
@@ -160,7 +162,7 @@ export default async function HotelsPage({ searchParams }: PageProps<"/oteller">
       </PageTitle>
 
       {/* Üst Arama Çubuğu */}
-      <SearchForm values={effectiveSearch} />
+      <SearchForm values={effectiveSearch} cities={cityList} />
       {problem && <Notice kind="error">{problem}</Notice>}
 
       {/* Gerçek Otel Arama Düzeni: Sol Filtreler + Sağ Sonuçlar */}

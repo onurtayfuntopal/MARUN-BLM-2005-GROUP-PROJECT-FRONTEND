@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Chrome } from "@/components/chrome";
+import { ConfirmProvider } from "@/components/confirm";
 import { HeaderNav, type HeaderUser } from "@/components/header-nav";
+import { Toaster } from "@/components/toaster";
 import { logout } from "@/lib/actions/auth";
 import { currentUser, hasRole, isStaff, staffScopes } from "@/lib/auth/session";
 import { ROLE_LABELS } from "@/lib/format";
@@ -21,9 +23,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="tr">
       <body className="flex min-h-screen flex-col">
-        <Chrome header={<Header />} footer={footer}>
-          {children}
-        </Chrome>
+        <ConfirmProvider>
+          <Chrome header={<Header />} footer={footer}>
+            {children}
+          </Chrome>
+        </ConfirmProvider>
+        <Toaster />
       </body>
     </html>
   );

@@ -778,6 +778,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Şehirler
+         * @description Otel açılabilecek 81 il, Türkçe alfabe sırasıyla.
+         */
+        get: operations["cities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/availability": {
         parameters: {
             query?: never;
@@ -1306,7 +1326,10 @@ export interface components {
             chainId: string;
             /** @example Lale Kordon */
             name: string;
-            /** @example İzmir */
+            /**
+             * @description Türkiye'nin 81 ilinden biri
+             * @example İzmir
+             */
             city: string;
             /** @example Alsancak, Kordon Boyu */
             address: string;
@@ -1493,6 +1516,7 @@ export interface components {
         };
         HotelUpdateRequest: {
             name?: string;
+            /** @description Türkiye'nin 81 ilinden biri */
             city?: string;
             address?: string;
             phone?: string;
@@ -2923,6 +2947,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["HotelDetail"];
+                };
+            };
+        };
+    };
+    cities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string[];
                 };
             };
         };
