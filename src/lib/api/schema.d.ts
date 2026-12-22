@@ -746,8 +746,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Şehirdeki oteller
-         * @description Şehir adında büyük/küçük harf ve Türkçe karakter farkı gözetilmez.
+         * Oteller
+         * @description Şehir verilirse o şehirdeki oteller (büyük/küçük harf ve Türkçe karakter farkı gözetilmez), verilmezse tüm aktif oteller döner.
          */
         get: operations["hotels_1"];
         put?: never;
@@ -2908,9 +2908,9 @@ export interface operations {
     };
     hotels_1: {
         parameters: {
-            query: {
+            query?: {
                 /** @example İzmir */
-                city: string;
+                city?: string;
             };
             header?: never;
             path?: never;
