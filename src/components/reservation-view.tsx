@@ -29,19 +29,19 @@ function StatusStepper({ status }: { status: string }) {
             key={step.key}
             className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-xs font-medium ${
               current
-                ? "border-teal-600 bg-teal-50 text-teal-900"
+                ? "border-gold bg-gold-soft text-header"
                 : done
-                  ? "border-emerald-200 bg-emerald-50/70 text-emerald-800"
-                  : "border-slate-200 bg-slate-50 text-slate-400"
+                  ? "border-emerald-brand/30 bg-emerald-brand/10 text-emerald-brand"
+                  : "border-border-warm bg-row-alt/50 text-muted"
             }`}
           >
             <span
               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
                 current
-                  ? "bg-teal-700 text-white"
+                  ? "bg-header text-gold"
                   : done
-                    ? "bg-emerald-600 text-white"
-                    : "bg-slate-200 text-slate-500"
+                    ? "bg-emerald-brand text-white"
+                    : "bg-border-warm text-muted"
               }`}
             >
               {done ? "✓" : i + 1}
@@ -71,7 +71,7 @@ export function ReservationSummary({ reservation: r }: { reservation: Reservatio
 
       <StatusStepper status={r.status} />
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 rounded-lg border border-slate-100 bg-slate-50/70 p-4 text-sm sm:grid-cols-3">
+      <dl className="mt-5 grid grid-cols-2 gap-3 rounded-lg border border-border-warm bg-row-alt/50 p-4 text-sm sm:grid-cols-3">
         <Item label="Otel" value={r.hotelName} />
         <Item label="Oda tipi" value={r.roomTypeName} />
         <Item label="Oda" value={r.roomNumber ?? "—"} />
@@ -105,7 +105,7 @@ function Item({ label, value, highlight }: { label: string; value: string; highl
   return (
     <div>
       <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className={highlight ? "font-bold text-teal-800" : "font-medium text-slate-900"}>{value}</dd>
+      <dd className={highlight ? "font-bold text-header" : "font-medium text-ink"}>{value}</dd>
     </div>
   );
 }
@@ -121,11 +121,11 @@ export function ReservationPrice({ reservation: r }: { reservation: Reservation 
 export function ReservationHistory({ reservation: r, payments }: { reservation: Reservation; payments: Payment[] }) {
   return (
     <Card title="Geçmiş ve ödemeler">
-      <ol className="relative space-y-3 border-l-2 border-slate-200 pl-4 text-sm">
+      <ol className="relative space-y-3 border-l-2 border-border-warm pl-4 text-sm">
         {r.history.map((h, i) => (
           <li key={i} className="relative">
             <span
-              className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-teal-600"
+              className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-gold"
               aria-hidden="true"
             />
             <div className="text-xs text-slate-500">{formatInstant(h.changedAt)}</div>

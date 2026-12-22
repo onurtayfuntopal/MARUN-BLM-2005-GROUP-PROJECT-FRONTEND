@@ -40,22 +40,22 @@ export default async function Home() {
   return (
     <div className="space-y-12">
       {/* Hero + Arama */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-700 px-6 py-12 text-white shadow-md sm:px-10 sm:py-16">
+      <section className="relative overflow-hidden rounded-2xl border border-gold/25 bg-gradient-to-br from-header via-hero to-[#252D3A] px-6 py-12 text-white shadow-lg sm:px-10 sm:py-16">
         <div className="relative z-10 max-w-2xl space-y-4">
-          <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-teal-50">
-            MARUN Otel Zinciri · Şeffaf Dinamik Fiyatlandırma
+          <span className="inline-flex items-center rounded-full border border-gold/40 bg-gold/15 px-3.5 py-1 text-xs font-medium tracking-wide text-gold-soft">
+            Sözde Hotel · Şeffaf Dinamik Fiyatlandırma
           </span>
           <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Konaklamanızı şeffaf fiyatlarla planlayın
           </h1>
-          <p className="text-base leading-relaxed text-teal-50/90">
+          <p className="text-base leading-relaxed text-white/80">
             Türkiye&apos;nin önde gelen şehirlerindeki otellerimizde anlık müsaitliği görün; sezon, doluluk ve
             indirimlerin gece gece nasıl hesaplandığını rezervasyondan önce inceleyin.
           </p>
         </div>
 
         <div className="relative z-10 mt-8">
-          <SearchForm values={{}} className="border-white/20 shadow-lg" />
+          <SearchForm values={{}} className="border-gold/30 shadow-xl" />
         </div>
       </section>
 
@@ -80,19 +80,19 @@ export default async function Home() {
               <Link
                 key={city.name}
                 href={href}
-                className="group card flex flex-col justify-between gap-3 p-5 no-underline transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md hover:no-underline"
+                className="group card flex flex-col justify-between gap-3 p-5 no-underline transition hover:-translate-y-0.5 hover:border-gold hover:shadow-md hover:no-underline"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900 group-hover:text-teal-800">{city.name}</h3>
-                    <p className="mt-0.5 text-xs text-slate-500">{city.subtitle}</p>
+                    <h3 className="text-base font-semibold text-ink group-hover:text-header">{city.name}</h3>
+                    <p className="mt-0.5 text-xs text-muted">{city.subtitle}</p>
                   </div>
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 transition group-hover:bg-teal-700 group-hover:text-white">
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-header transition group-hover:bg-gold group-hover:text-header">
                     →
                   </span>
                 </div>
                 {count !== undefined && (
-                  <span className="text-xs font-medium text-teal-800">
+                  <span className="text-xs font-medium text-emerald-brand">
                     {count} aktif otel
                   </span>
                 )}
@@ -120,27 +120,27 @@ export default async function Home() {
               return (
                 <article
                   key={hotel.id}
-                  className="card flex flex-col justify-between gap-4 transition hover:border-teal-300 hover:shadow-md"
+                  className="card flex flex-col justify-between gap-4 transition hover:border-gold hover:shadow-md"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="badge badge-info">{hotel.chainName}</span>
-                      <span className="text-sm font-medium text-amber-500" aria-label={`${hotel.starRating} yıldız`}>
+                      <span className="text-sm font-medium text-gold" aria-label={`${hotel.starRating} yıldız`}>
                         {"★".repeat(hotel.starRating)}
                       </span>
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold">
-                        <Link href={detailHref} className="text-slate-900 hover:text-teal-800">
+                        <Link href={detailHref} className="text-ink hover:text-emerald-brand">
                           {hotel.name}
                         </Link>
                       </h3>
-                      <p className="mt-0.5 text-sm text-slate-600">
+                      <p className="mt-0.5 text-sm text-muted">
                         {hotel.city} · {hotel.address}
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-warm/70 pt-3 text-xs text-muted">
                     <span>
                       Giriş {hotel.checkInTime.slice(0, 5)} · Çıkış {hotel.checkOutTime.slice(0, 5)}
                     </span>

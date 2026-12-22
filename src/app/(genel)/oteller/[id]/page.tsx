@@ -57,13 +57,13 @@ export default async function HotelPage({ params, searchParams }: PageProps<"/ot
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="info">{hotel.chainName}</Badge>
-            <span className="text-sm text-amber-500" aria-label={`${hotel.starRating} yıldız`}>
+            <span className="text-sm text-gold" aria-label={`${hotel.starRating} yıldız`}>
               {"★".repeat(hotel.starRating)}
             </span>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs text-slate-600">
-            <span className="rounded-md bg-slate-100 px-2.5 py-1">Giriş {hotel.checkInTime?.slice(0, 5)}</span>
-            <span className="rounded-md bg-slate-100 px-2.5 py-1">Çıkış {hotel.checkOutTime?.slice(0, 5)}</span>
+          <div className="flex flex-wrap gap-2 text-xs text-muted">
+            <span className="rounded-md bg-row-alt px-2.5 py-1">Giriş {hotel.checkInTime?.slice(0, 5)}</span>
+            <span className="rounded-md bg-row-alt px-2.5 py-1">Çıkış {hotel.checkOutTime?.slice(0, 5)}</span>
           </div>
         </div>
         <div>
@@ -88,7 +88,7 @@ export default async function HotelPage({ params, searchParams }: PageProps<"/ot
         {detail.roomTypes.map(({ roomType, images }) => {
           const offer = offers.get(roomType.id);
           return (
-            <Card key={roomType.id} className="transition hover:border-teal-300">
+            <Card key={roomType.id} className="transition hover:border-gold">
               <div className="grid gap-5 md:grid-cols-[230px_1fr]">
                 <Gallery images={images} alt={roomType.name} compact />
                 <div className="space-y-3">
@@ -99,7 +99,7 @@ export default async function HotelPage({ params, searchParams }: PageProps<"/ot
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <Badge tone="muted">{roomType.capacity} kişilik</Badge>
-                      <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-medium text-teal-800">
+                      <span className="rounded-full bg-gold-soft px-2.5 py-0.5 font-medium text-header">
                         Taban {formatMoney(roomType.basePrice)} / gece
                       </span>
                     </div>
@@ -110,7 +110,7 @@ export default async function HotelPage({ params, searchParams }: PageProps<"/ot
                       {roomType.amenities.map((amenity) => (
                         <li
                           key={amenity}
-                          className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-700"
+                          className="rounded-full border border-border-warm bg-bg px-2.5 py-0.5 text-xs text-ink/80"
                         >
                           {amenity}
                         </li>
@@ -135,13 +135,13 @@ export default async function HotelPage({ params, searchParams }: PageProps<"/ot
                         adjustments={offer.quote.adjustments}
                         total={offer.quote.total}
                       />
-                      <div className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
+                      <div className="flex flex-col justify-between gap-3 rounded-lg border border-border-warm bg-row-alt/60 p-4">
                         <div className="space-y-1">
                           <Badge tone={offer.freeRooms === 1 ? "warning" : "success"}>
                             {offer.freeRooms === 1 ? "Son 1 boş oda" : `${offer.freeRooms} boş oda`}
                           </Badge>
-                          <p className="pt-1 text-xs text-slate-500">Toplam tutar</p>
-                          <p className="text-2xl font-bold text-teal-800">{formatMoney(offer.quote.total)}</p>
+                          <p className="pt-1 text-xs text-muted">Toplam tutar</p>
+                          <p className="text-2xl font-bold text-header">{formatMoney(offer.quote.total)}</p>
                         </div>
 
                         {customer ? (

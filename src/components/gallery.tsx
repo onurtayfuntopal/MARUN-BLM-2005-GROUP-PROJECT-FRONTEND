@@ -26,7 +26,7 @@ export function Gallery({ images, alt, compact }: { images: Image[]; alt: string
     if (!compact) return null;
     return (
       <div
-        className="flex h-40 w-full flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-400"
+        className="flex h-40 w-full flex-col items-center justify-center rounded-lg border border-dashed border-border-warm bg-row-alt/60 text-xs text-muted"
         aria-hidden="true"
       >
         <svg className="mb-1.5 h-6 w-6 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -47,7 +47,7 @@ export function Gallery({ images, alt, compact }: { images: Image[]; alt: string
         <button
           type="button"
           onClick={() => setActiveIndex(0)}
-          className="group relative block h-40 w-full overflow-hidden rounded-lg text-left focus:ring-2 focus:ring-teal-600 focus:outline-none"
+          className="group relative block h-40 w-full overflow-hidden rounded-lg text-left focus:ring-2 focus:ring-gold focus:outline-none"
           aria-label={`${alt} görselini büyüt`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- görseller MinIO'dan doğrudan gelir */}
@@ -71,7 +71,7 @@ export function Gallery({ images, alt, compact }: { images: Image[]; alt: string
                 key={image.id}
                 type="button"
                 onClick={() => setActiveIndex(i)}
-                className={`group relative overflow-hidden rounded-lg focus:ring-2 focus:ring-teal-600 focus:outline-none ${
+                className={`group relative overflow-hidden rounded-lg focus:ring-2 focus:ring-gold focus:outline-none ${
                   i === 0 ? "col-span-2 row-span-2 h-64 sm:h-80" : "h-32 sm:h-[156px]"
                 }`}
                 aria-label={`${alt} görsel ${i + 1}`}
