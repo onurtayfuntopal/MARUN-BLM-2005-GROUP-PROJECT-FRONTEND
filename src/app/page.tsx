@@ -3,7 +3,7 @@ import istanbulImg from "@/assets/cities/istanbul.jpg";
 import izmirImg from "@/assets/cities/izmir.jpg";
 import muglaImg from "@/assets/cities/mugla.jpg";
 import { HeroSlider } from "@/components/hero-slider";
-import { POPULAR_CITIES, SearchForm, searchQuery } from "@/components/search-form";
+import { SearchForm, searchQuery } from "@/components/search-form";
 import { api, call, type Schemas } from "@/lib/api/client";
 import { cities } from "@/lib/cities";
 import { addDays, todayInTurkey } from "@/lib/format";
@@ -19,20 +19,8 @@ type FeaturedHotel = { hotel: Schemas["HotelView"]; coverUrl: string | null };
 async function loadFeaturedHotels(): Promise<FeaturedHotel[]> {
   try {
     const client = await api();
-    const results = await Promise.allSettled(
-      POPULAR_CITIES.map((c) => call(client.GET("/api/v1/hotels", { params: { query: { city: c.name } } }))),
-    );
-    const seen = new Set<string>();
-    const hotels: Schemas["HotelView"][] = [];
-    for (const res of results) {
-      if (res.status !== "fulfilled") continue;
-      for (const h of res.value) {
-        if (!seen.has(h.id)) {
-          seen.add(h.id);
-          hotels.push(h);
-        }
-      }
-    }
+    // Şehre bakılmaksızın tüm aktif oteller; şehir kartlarındaki sayılar da buradan gelir.
+    const hotels = await call(client.GET("/api/v1/hotels"));
     const details = await Promise.allSettled(
       hotels.map((h) => call(client.GET("/api/v1/hotels/{id}", { params: { path: { id: h.id } } }))),
     );

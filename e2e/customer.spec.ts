@@ -108,3 +108,16 @@ test("giriş yapmadan rezervasyon için giriş sayfasına yönlendirir ve geri d
   await page.getByRole("link", { name: "Rezervasyon için giriş yapın" }).first().click();
   await expect(page).toHaveURL(/\/giris\?next=%2Foteller%2F/);
 });
+
+test("ana sayfa tüm aktif otelleri şehir sınırı olmadan listeler", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Otellerimiz" })).toBeVisible();
+  // Örnek veride dört şehirde oteller var; sabit şehir listesine bağlı değil, tamamı gelir.
+  await expect(page.getByRole("link", { name: /Lale Taksim/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Martı Bodrum/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Lale Nilüfer/ }).first()).toBeVisible();
+
+  // "Tüm şehirler" araması da otel bulunan bütün şehirleri tarar.
+  await page.goto("/oteller");
+  await expect(page.getByTestId("search-form")).toBeVisible();
+});

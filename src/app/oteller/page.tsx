@@ -51,6 +51,15 @@ export default async function HotelsPage({ searchParams }: PageProps<"/oteller">
     guests: effectiveGuests,
   });
 
+  // Otel bulunan şehirler: "Tüm şehirler" araması ve şehir filtresi için (sabit liste yerine gerçek veri).
+  let hotelCities: string[] = [];
+  try {
+    const every = await call((await api()).GET("/api/v1/hotels"));
+    hotelCities = [...new Set(every.map((h) => h.city))].sort((a, b) => a.localeCompare(b, "tr"));
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+  }
+
   let offers: Offer[] | null = null;
   let hotels: Schemas["HotelView"][] = [];
   let problem: string | null = null;
@@ -62,8 +71,8 @@ export default async function HotelsPage({ searchParams }: PageProps<"/oteller">
       const { checkIn, checkOut, guests } = parsed.data;
       if (isAllCities) {
         const results = await Promise.allSettled(
-          POPULAR_CITIES.map((c) =>
-            call(client.GET("/api/v1/availability", { params: { query: { city: c.name, checkIn, checkOut, guests } } })),
+          hotelCities.map((city) =>
+            call(client.GET("/api/v1/availability", { params: { query: { city, checkIn, checkOut, guests } } })),
           ),
         );
         offers = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
@@ -193,13 +202,13 @@ export default async function HotelsPage({ searchParams }: PageProps<"/oteller">
             <FilterChip href={buildUrl({ city: "" })} active={!values.city}>
               Tüm şehirler
             </FilterChip>
-            {POPULAR_CITIES.map((c) => (
+            {hotelCities.map((name) => (
               <FilterChip
-                key={c.name}
-                href={buildUrl({ city: c.name })}
-                active={values.city?.toLowerCase() === c.name.toLowerCase()}
+                key={name}
+                href={buildUrl({ city: name })}
+                active={values.city?.toLowerCase() === name.toLowerCase()}
               >
-                {c.name}
+                {name}
               </FilterChip>
             ))}
           </FilterGroup>
