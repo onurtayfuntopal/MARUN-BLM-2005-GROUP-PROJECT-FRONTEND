@@ -2,29 +2,7 @@
 
 MARUN otel zinciri ve dinamik rezervasyon sisteminin arayüzü (BLM 2005 grup projesi). Next.js 16 ile yazılmış bir BFF: tarayıcı yalnızca bu sunucuyla konuşur, bu sunucu Java API'yi çağırır. Oturum token'ları HttpOnly çerezlerde durur.
 
-Java API, veritabanı ve Docker Compose dosyası backend reposundadır: [MARUN-BLM-2005-GROUP-PROJECT-BACKEND](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-BACKEND). Tasarım ve kararlar: [Faz 7 dokümanı](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-BACKEND/blob/main/docs/phases/07-ui.md). Sunum akışı ve örnek hesaplar: [DEMO.md](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-BACKEND/blob/main/docs/DEMO.md).
-
-## Klasör düzeni
-
-İki repo aynı klasörün altında yan yana klonlanır; backend'in Docker Compose dosyası arayüzü `../MARUN-BLM-2005-GROUP-PROJECT-FRONTEND` klasöründen derler:
-
-```text
-MARUN-BLM-2005-group-project/
-├── MARUN-BLM-2005-GROUP-PROJECT-BACKEND/
-└── MARUN-BLM-2005-GROUP-PROJECT-FRONTEND/
-```
-
-Farklı bir yer için backend'in `.env` dosyasında `FRONTEND_PATH` verilir.
-
-## Her şeyi Docker'da çalıştırma
-
-Backend klasöründe:
-
-```powershell
-docker compose --profile app up -d --build
-```
-
-Arayüz: <http://localhost:3000>.
+Bu repo yalnızca arayüzü içerir. Java API, veritabanı ve Docker Compose dosyası ayrı bir repodadır: [MARUN-BLM-2005-GROUP-PROJECT-BACKEND](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-BACKEND). Kurulum, mimari ve örnek hesaplar oradaki README'dedir.
 
 ## Geliştirme
 
